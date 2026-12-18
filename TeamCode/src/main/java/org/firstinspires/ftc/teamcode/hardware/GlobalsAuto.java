@@ -25,6 +25,12 @@ public class GlobalsAuto {
     // Start = shoot pose (28.75, 132.75, 90) = red up SHOOT POSE 2 -> shots use RED_UP_TURRET_SHOOT2 + RED_UP_SHOOTER_VEL_SHOOT_POSE_2
     public static double RED_DOWN_START_DELAY_S = 5;    // wait after START before the first shot (0 = none)
 
+    // ==================== RED DOWN SUJAL (half tip CAM, redpaths/sankalp_red_down_half_tip_park_sujal) ====================
+    // Start = shoot pose (31.75, 135.75, 180): side against the top wall, front to the red wall.
+    // Preloads -> red DOWN hive (nearest), 55.0 in (turret pivot). Start delay + tip wait: RED_DOWN_START_DELAY_S, CAM_*.
+    public static double RED_DOWN_SUJAL_TURRET_SHOOT = 0.207;   // 114.1 deg, COMPUTED - check on the field
+    public static double RED_DOWN_SUJAL_SHOOTER_VEL = 1960;     // ticks/s, START VALUE (= red up shoot pose 2, 52.4 in) - tune
+
     // ==================== BLUE UP 2 TIP PARK (bluepaths/sankalp_blue_up_2_tip_park = red up turned 180 deg) ====================
     // Started at the red numbers 2026-12-04 - tune on the blue side.
     // SHOOT POSE 1 = START (112.75, 132.75, 90): preloads -> blue UP hive (3 pollen), 50.8 in (computed aim 145.8 deg = 0.348)
