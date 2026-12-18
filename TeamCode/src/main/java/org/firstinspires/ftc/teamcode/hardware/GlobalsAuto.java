@@ -1,0 +1,80 @@
+package org.firstinspires.ftc.teamcode.hardware;
+
+import com.acmerobotics.dashboard.config.Config;
+
+/*
+ * AUTONOMOUS-only numbers (Red / Blue autos), FTC Dashboard: "GlobalsAuto".
+ * The autos also use GlobalsTeleOp: shooter hub PIDF (SHOOTER_V1_k*), SHOOTER_READY_TOL, intake / shot beam rules
+ * (ALL_BROKEN_S, FEED_DELAY_S, CLEAR_S, SHOT_MAX_S, SLOW feed powers), HOOD_POS, SERVO2_*, FLAP_*.
+ * Turret / shooter values: find them in TEST MODE (gamepad2 Y) of TeleOp 4 (pose buttons for the shoot poses) or TeleOp 1.
+ * Dashboard changes are LOST on restart - type good values in here.
+ */
+@Config
+public class GlobalsAuto {
+
+    // ==================== RED UP 2 TIP PARK (sankalp_red_up_2_tip_park) ====================
+    // SHOOT POSE 1 = START (28.75, 8.75, 270): preloads -> red UP hive (3 pollen), 49.6 in
+    public static double RED_UP_TURRET_SHOOT1 = 0.375;  // 144.2 deg, measured 2026-12-04 (matches the computed aim)
+    public static double RED_UP_SHOOTER_VEL_SHOOT_POSE_1 = 1980;   // ticks/s
+    // SHOOT POSE 2 = SHOOT (28.75, 132.75, 90): garden + flower pollen -> red DOWN hive (nearest), 52.4 in (turret pivot)
+    public static double RED_UP_TURRET_SHOOT2 = 0.635;  // 213.6 deg, COMPUTED - check in TeleOp 4 test mode
+    public static double RED_UP_SHOOTER_VEL_SHOOT_POSE_2 = 1960;   // ticks/s
+    // (the shooter speeds are for this auto only; TeleOp keeps SHOOTER_V1_VELOCITY)
+
+    // ==================== RED DOWN (full tip flower intake + park, half tip park) ====================
+    // Start = shoot pose (28.75, 132.75, 90) = red up SHOOT POSE 2 -> shots use RED_UP_TURRET_SHOOT2 + RED_UP_SHOOTER_VEL_SHOOT_POSE_2
+    public static double RED_DOWN_START_DELAY_S = 5;    // wait after START before the first shot (0 = none)
+
+    // ==================== BLUE UP 2 TIP PARK (bluepaths/sankalp_blue_up_2_tip_park = red up turned 180 deg) ====================
+    // Started at the red numbers 2026-12-04 - tune on the blue side.
+    // SHOOT POSE 1 = START (112.75, 132.75, 90): preloads -> blue UP hive (3 pollen), 50.8 in (computed aim 145.8 deg = 0.348)
+    public static double BLUE_UP_TURRET_SHOOT1 = 0.375;
+    public static double BLUE_UP_SHOOTER_VEL_SHOOT_POSE_1 = 1980;  // ticks/s
+    // SHOOT POSE 2 = SHOOT (112.75, 8.75, 270): garden + flower pollen -> blue DOWN hive (nearest), 47.0 in (computed 217.4 deg = 0.666)
+    public static double BLUE_UP_TURRET_SHOOT2 = 0.635;
+    public static double BLUE_UP_SHOOTER_VEL_SHOOT_POSE_2 = 1960;  // ticks/s
+
+    // ==================== BLUE DOWN (full tip flower intake + park, half tip park) ====================
+    // Start = shoot pose (112.75, 8.75, 270) = blue up SHOOT POSE 2 -> shots use BLUE_UP_TURRET_SHOOT2 + BLUE_UP_SHOOTER_VEL_SHOOT_POSE_2
+    public static double BLUE_DOWN_START_DELAY_S = 5;  // wait after START before the first shot (0 = none), same as red for now
+
+    // ==================== HIVE CAM (half tip CAM autos, subsystems/HiveCamSubsystem) ====================
+    // USB webcam (Hikvision) zip-tied on the turret, robot configuration name "Webcam 1". NOT used for aiming.
+    // The CAM autos wait (after the start delay) until our target CELL has TIPPED UP, then shoot:
+    //   red -> RED DOWN CELL tags 30-33,  blue -> BLUE DOWN CELL tags 38-41  (BIOBUZZ manual 9.9, 36h11, 3.25 in)
+    // TIPPED UP = one of those tags seen with its centre at least CAM_TIP_HEIGHT_IN above the tiles,
+    //             for CAM_TIP_CONFIRM_S in a row.  (manual 9.6: lowered CELL bottom ~25.5 in, raised CELL ~45 in+)
+    // Tag height = CAM_HEIGHT_IN + forward * sin(CAM_PITCH_DEG) + up * cos(CAM_PITCH_DEG)   (camera-relative tag pose)
+    // Measure these with the "Hive Cam Test" OpMode (validation/), Dashboard changes are LOST on restart.
+    public static double CAM_HEIGHT_IN = 17.0;        // camera lens height above the tiles (MEASURE)
+    public static double CAM_PITCH_DEG = 20.0;        // camera tilted UP from level, degrees (MEASURE)
+    public static boolean CAM_UPSIDE_DOWN = true;     // camera mounted upside down (2026-12-04): flips the tag pose up / right signs
+    public static double CAM_TIP_HEIGHT_IN = 52.0;     // 2026-12-04 (was 37); field read: tipped RED SCORING ~57.8 in    // tag centre higher than this = CELL raised (tipped up)
+    public static double CAM_TIP_CONFIRM_S = 0.3;     // must stay "tipped" this long (no single-frame mistakes)
+    public static double CAM_LATEST_SHOOT_S = 20.0;   // seconds after START: stop waiting for the tip (time left to shoot + park)
+    public static boolean CAM_SHOOT_IF_NO_TIP = true; // no tip by CAM_LATEST_SHOOT_S: true = shoot anyway, false = just park
+    // lens (Hikvision is not in the SDK calibration list): 0 = let the SDK estimate (heights less exact).
+    // From a calibration at 640 x 480: fx, fy (pixels), cx, cy (image centre ~320, 240).
+    public static double CAM_FX = 0, CAM_FY = 0, CAM_CX = 0, CAM_CY = 0;
+    // detection range / reliability (as Matrix_2026 IvyCameraGlobals, SDK "ConceptAprilTagOptimizeExposure"):
+    public static int CAM_DECIMATION = 1;             // 1 = finds small / far tags (SDK default 2 misses 3.25 in tags at 2+ tiles)
+    public static boolean CAM_EXPOSURE_MANUAL = false; // false = camera auto exposure (blurry, washed-out tags)
+    public static int CAM_EXPOSURE_MS = 6;            // short = sharp tags; lower until detection gets unreliable, then +1..2
+    public static int CAM_GAIN = 200;                 // raise if the picture is too dark (range shown in Hive Cam Test)
+    public static double CAM_SPINUP_TIMEOUT_S = 3.0;  // CAM autos: flywheel starts only after the tip -> max wait for speed
+
+    // ==================== ALL AUTOS ====================
+public static double AUTO_SHOOT_EXTRA_S = 2;      // shot: after all 4 beams are clear, keep flap OPEN + feeding SLOW this long
+                                                         // (pushes a 4th pollen stuck between feeder and shooter), then OFF + flap CLOSE
+    public static double AUTO_SPINUP_TIMEOUT_S = 2.0;    // wait for flywheel speed, shoot anyway after this long
+    public static double AUTO_GARDEN_INTAKE_S = 4.0;     // garden: after ARRIVING keep intaking until all 4 beams, at most this long
+    public static double AUTO_FLOWER_INTAKE_S = 4.0;     // flower: after ARRIVING keep intaking until all 4 beams, at most this long
+    public static double AUTO_SERVO2_UP_AT = 0.5;        // flower -> shoot: servo2 CLOSE (up) at this path fraction
+    public static double AUTO_PATH_TIMEOUT_S = 4.0;      // short paths are cut off after this long (robot stuck)
+    public static double AUTO_LONG_PATH_TIMEOUT_S = 10.0; // long paths (garden -> shoot, ~125 in + turn)
+
+    // old (not used by the red up auto)
+    public static double AUTO_TURRET_PRELOAD = 0.5;
+    public static double AUTO_TURRET_FLOWER = 0.5;
+    public static double AUTO_SERVO2_DOWN_WAIT_S = 0.3;
+}
