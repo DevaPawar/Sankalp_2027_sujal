@@ -28,6 +28,7 @@ public class PathCommand extends CommandBase {
     private final ElapsedTime timer = new ElapsedTime();
     private boolean started = false;
     private boolean done = false;   // set in end(): the path is over (arrived, timed out or interrupted)
+    private double endedAtS = Double.NaN;   // how long the path took, fixed in end() (logs)
 
     public PathCommand(Follower follower, Path path) {
         this(follower, path, Double.POSITIVE_INFINITY, FULL_SPEED);
@@ -55,6 +56,7 @@ public class PathCommand extends CommandBase {
         follower.follow(withSpeed());
         started = true;
         done = false;
+        endedAtS = Double.NaN;
     }
 
     @Override
@@ -65,6 +67,7 @@ public class PathCommand extends CommandBase {
     @Override
     public void end(boolean interrupted) {
         follower.hold(follower.pose());   // stay where we are (end, timeout or interrupted)
+        endedAtS = timer.seconds();
         done = true;
     }
 
@@ -73,8 +76,13 @@ public class PathCommand extends CommandBase {
         return done;
     }
 
-    /** True when this path was cut off by its timeout (for telemetry). */
+    /** True when this path was cut off by its timeout (for telemetry / logs). Fixed once the path has ended. */
     public boolean timedOut() {
-        return timer.seconds() >= timeoutSeconds;
+        return (done ? endedAtS : timer.seconds()) >= timeoutSeconds;
+    }
+
+    /** Seconds this path took (fixed when it ended), or so far while it runs. */
+    public double seconds() {
+        return done ? endedAtS : timer.seconds();
     }
 }
