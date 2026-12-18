@@ -16,18 +16,22 @@ import com.arcrobotics.ftclib.command.WaitCommand;
 import com.arcrobotics.ftclib.command.WaitUntilCommand;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Twist;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.autopaths.redpaths.sankalp_red_down_half_tip_park_sujal;
 import org.firstinspires.ftc.teamcode.commands.PathCommand;
+import org.firstinspires.ftc.teamcode.hardware.GlobalsAuto;
+import org.firstinspires.ftc.teamcode.hardware.GlobalsTeleOp;
 import org.firstinspires.ftc.teamcode.hardware.RobotHardware;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.HiveCamSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem1;
 import org.firstinspires.ftc.teamcode.util.PoseStore;
+import org.firstinspires.ftc.teamcode.util.RobotLogger;
 
 import java.util.Locale;
 
@@ -52,6 +56,13 @@ import java.util.Locale;
  *                                   + AUTO_SHOOT_EXTRA_S, then feed OFF, flap CLOSE
  *   park                            path (max AUTO_PATH_TIMEOUT_S) + everything OFF
  *
+ * RUN LOG (util/RobotLogger): every run -> Control Hub /sdcard/FIRST/robotlogs/red_down_sujal_cam_<date_time>.csv
+ *   written on its own thread (no loop time), only values the loop already has (no extra hub reads).
+ *   INIT: all GlobalsAuto + GlobalsTeleOp values, a sample every INIT_LOG_MS.  RUN: a sample EVERY loop:
+ *   loop time, step, battery, pose + speed, beams, intake / feeder, flap / servo2 / turret, flywheel, hive cam.
+ *   E lines for every change (step, beams, flap, shooter, ready, tip ...) + tip result, park result, START / STOP.
+ *   Summary (min / mean / max per column, START -> end) at the bottom.
+ *
  * HOW TO READ THE LIST (FTCLib):
  *   SequentialCommandGroup(a, b, c)  -> a, then b, then c
  *   ParallelCommandGroup(a, b)       -> a and b together, finished when BOTH are finished
@@ -69,6 +80,14 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
 
     private String step = "INIT";
 
+    // ---- run log ----
+    private static final double INIT_LOG_MS = 100;   // INIT: one sample this often (RUN: every loop)
+    private RobotLogger log;
+    private final ElapsedTime loopTimer = new ElapsedTime();
+    private final ElapsedTime initLogTimer = new ElapsedTime();
+    private double loopMs = 0;
+    private PathCommand parkPath;
+
     @Override
     public void runOpMode() {
 
@@ -85,6 +104,7 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
         follower = Constants.create(hardwareMap);
         follower.setPose(sankalp_red_down_half_tip_park_sujal.START);
         follower.update();
+        startLog();
 
         // init positions (shooter OFF, flap + servo2 CLOSED, hood HOOD_POS ...), then turret at the shoot pose
         CommandScheduler.getInstance().schedule(new SequentialCommandGroup(
@@ -94,9 +114,15 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
 
         // ==================== INIT LOOP ====================
         while (opModeInInit()) {
+            loopMs = loopTimer.milliseconds();
+            loopTimer.reset();
             robot.clearBulkCache();
             CommandScheduler.getInstance().run();
             follower.update();
+            if (initLogTimer.milliseconds() >= INIT_LOG_MS) {
+                initLogTimer.reset();
+                logRow("INIT");
+            }
 
             telemetry.addLine("RED DOWN SUJAL - robot at SHOOT (31.75, 135.75) facing the RED WALL (180), side on the top wall");
             telemetry.addData("Turret / shooter", "%.3f / %.0f ticks/s (RED_DOWN_SUJAL_*)", RED_DOWN_SUJAL_TURRET_SHOOT, RED_DOWN_SUJAL_SHOOTER_VEL);
@@ -105,6 +131,7 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
             telemetry.addData("Hive cam", cam.statusText());
             telemetry.addData("Cam tags seen", cam.lastDetections.size());
             telemetry.addData("Pose", poseText());
+            telemetry.addData("Log", log.status());
             telemetry.update();
         }
         if (isStopRequested()) {
@@ -125,6 +152,8 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
                 //ToDo 2. WAIT until our DOWN CELL has tipped UP (or it is too late: CAM_LATEST_SHOOT_S after START)
                 step("2 waiting for hive tip"),
                 new WaitUntilCommand(() -> cam.tipped() || matchTimer.seconds() >= CAM_LATEST_SHOOT_S),
+                new InstantCommand(() -> log.event(String.format(Locale.US, "%s at %.2f s",
+                        cam.tipped() ? "TIP confirmed" : "NO TIP by CAM_LATEST_SHOOT_S", matchTimer.seconds()))),
 
                 //ToDo 3. SHOOT the preloads - if tipped (or no tip but CAM_SHOOT_IF_NO_TIP), else skip
                 new ConditionalCommand(
@@ -139,20 +168,28 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
                 //ToDo 4. PARK, everything off
                 step("4 park"),
                 new ParallelCommandGroup(
-                        new PathCommand(follower, sankalp_red_down_half_tip_park_sujal.shootToPark(), AUTO_PATH_TIMEOUT_S),
+                        parkPath = new PathCommand(follower, sankalp_red_down_half_tip_park_sujal.shootToPark(), AUTO_PATH_TIMEOUT_S),
                         stopAll(intakeSS, shooterSS)
                 ),
+                new InstantCommand(() -> log.event(String.format(Locale.US, "PARK %s at %.2f s, pose %s",
+                        parkPath.timedOut() ? "TIMED OUT (stuck?)" : "arrived", matchTimer.seconds(), poseText()))),
                 step("DONE")
         );
 
         matchTimer.reset();
+        log.start();
+        log.event(String.format(Locale.US, "used: turret %.3f, shooter %.0f, start delay %.1f s, latest shoot %.1f s, shoot if no tip %b",
+                RED_DOWN_SUJAL_TURRET_SHOOT, RED_DOWN_SUJAL_SHOOTER_VEL, RED_DOWN_START_DELAY_S, CAM_LATEST_SHOOT_S, CAM_SHOOT_IF_NO_TIP));
         CommandScheduler.getInstance().schedule(auto);
 
         // ==================== RUN LOOP ====================
         while (opModeIsActive()) {
+            loopMs = loopTimer.milliseconds();
+            loopTimer.reset();
             robot.clearBulkCache();
             CommandScheduler.getInstance().run();
             follower.update();
+            logRow("RUN");
 
             telemetry.addData("Step", step);
             telemetry.addData("Time", "%.1f s  (stop waiting for tip at %.1f s)", matchTimer.seconds(), CAM_LATEST_SHOOT_S);
@@ -162,6 +199,8 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
             telemetry.addData("Beams b1-b4", beams());
             telemetry.addData("Intake / feeder", intakeSS.intake + " / " + intakeSS.feeder);
             telemetry.addData("Flap / servo2", shooterSS.flap + " / " + shooterSS.servo2);
+            telemetry.addData("Loop", "%.1f ms", loopMs);
+            telemetry.addData("Log", log.status());
             telemetry.update();
         }
 
@@ -181,6 +220,88 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
         shooterSS.stop();
         follower.stop();
         CommandScheduler.getInstance().reset();
+        log.event("STOP, pose " + poseText());
+        log.close();                               // the writer thread finishes the file by itself
+    }
+
+    // ==================== RUN LOG ====================
+
+    /** The file, its columns (same order as logRow) and the settings of this run. */
+    private void startLog() {
+        log = new RobotLogger("red_down_sujal_cam",
+                RobotLogger.text("phase", true), RobotLogger.num("t_s", 3), RobotLogger.num("loop_ms", 1),
+                RobotLogger.text("step", true), RobotLogger.num("batt_v", 2),
+                RobotLogger.num("x", 2), RobotLogger.num("y", 2), RobotLogger.num("h_deg", 1),
+                RobotLogger.num("speed_ips", 1), RobotLogger.num("turn_dps", 1), RobotLogger.flag("following", true),
+                RobotLogger.flag("b1", true), RobotLogger.flag("b2", true), RobotLogger.flag("b3", true), RobotLogger.flag("b4", true),
+                RobotLogger.text("intake", true), RobotLogger.num("intake_pwr", 2),
+                RobotLogger.text("feeder", true), RobotLogger.num("feeder_pwr", 2),
+                RobotLogger.text("flap", true), RobotLogger.text("servo2", true), RobotLogger.num("turret", 3, true),
+                RobotLogger.text("shooter", true), RobotLogger.num("sh_target", 0), RobotLogger.num("sh_vel", 0),
+                RobotLogger.num("sh_v1", 0), RobotLogger.num("sh_v2", 0), RobotLogger.num("sh_err", 0),
+                RobotLogger.flag("sh_ready", true), RobotLogger.flag("sh_hub1", true), RobotLogger.flag("sh_hub2", true),
+                RobotLogger.flag("sh_runaway1", true), RobotLogger.flag("sh_runaway2", true),
+                RobotLogger.flag("cam_seen", true), RobotLogger.flag("cam_tip_now", true), RobotLogger.flag("cam_tipped", true),
+                RobotLogger.num("cam_height_in", 1), RobotLogger.num("cam_range_in", 1), RobotLogger.num("cam_tags", 0),
+                RobotLogger.text("cam_label", false));
+
+        Pose s = sankalp_red_down_half_tip_park_sujal.START, k = sankalp_red_down_half_tip_park_sujal.PARK;
+        log.comment("Red Down Half Tip Park CAM (Sujal) - alliance RED, watching the RED DOWN CELL (tags 30-33)");
+        log.comment(String.format(Locale.US, "start = shoot (%.2f, %.2f, %.0f)  park (%.2f, %.2f, %.0f)",
+                s.x(), s.y(), Math.toDegrees(s.heading()), k.x(), k.y(), Math.toDegrees(k.heading())));
+        log.comment("units: ms since INIT, t_s since START, poses in / deg, speed in/s, turn deg/s, flywheel ticks/s,"
+                + " powers -1..1 (intake pulls IN with negative), beams 1 = broken, batt_v = hub volts (read every 100 ms)");
+        log.comment("INIT: one sample every " + (int) INIT_LOG_MS + " ms, RUN: every loop. Settings at INIT:");
+        log.settings(GlobalsAuto.class);
+        log.settings(GlobalsTeleOp.class);
+    }
+
+    /** One sample - only values this loop already has (no hub reads). Same order as the columns in startLog(). */
+    private void logRow(String phase) {
+        Pose p = follower.pose();
+        Twist v = follower.twist();
+        log.row();
+        log.add(phase);
+        log.add("RUN".equals(phase) ? matchTimer.seconds() : Double.NaN);
+        log.add(loopMs);
+        log.add(step);
+        log.add(shooterSS.voltage);
+        log.add(p.x());
+        log.add(p.y());
+        log.add(Math.toDegrees(p.heading()));
+        log.add(Math.hypot(v.vx, v.vy));
+        log.add(Math.toDegrees(v.omega));
+        log.add(follower.following());
+        log.add(robot.isB1Broken());
+        log.add(robot.isB2Broken());
+        log.add(robot.isB3Broken());
+        log.add(robot.isB4Broken());
+        log.add(intakeSS.intake);
+        log.add(intakeSS.intakePower);
+        log.add(intakeSS.feeder);
+        log.add(intakeSS.feederPower);
+        log.add(shooterSS.flap);
+        log.add(shooterSS.servo2);
+        log.add(robot.turretPos);
+        log.add(shooterSS.shooter);
+        log.add(shooterSS.target);
+        log.add(shooterSS.velocity);
+        log.add(shooterSS.v1);
+        log.add(shooterSS.v2);
+        log.add(shooterSS.target - shooterSS.velocity);
+        log.add(shooterSS.isReadyToShoot());
+        log.add(shooterSS.hub1);
+        log.add(shooterSS.hub2);
+        log.add(shooterSS.runaway1);
+        log.add(shooterSS.runaway2);
+        log.add(cam.targetSeen);
+        log.add(cam.tippedNow);
+        log.add(cam.tipped());
+        log.add(cam.targetHeight);
+        log.add(cam.targetRange);
+        log.add(cam.lastDetections.size());
+        log.add(cam.targetLabel);
+        log.commit();
     }
 
     private String beams() {

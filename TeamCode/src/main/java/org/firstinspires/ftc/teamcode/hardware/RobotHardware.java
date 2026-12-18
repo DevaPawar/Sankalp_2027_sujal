@@ -115,9 +115,12 @@ public class RobotHardware {
         hood2.setPosition(Range.clip(1 - position + HOOD2_TRIM, 0, 1));
     }
 
+    public double turretPos = Double.NaN;   // last position sent (for logs, no hub read)
+
     public void setTurret(double position) {
         position = Range.clip(position, 0, 1);
         turret1.setPosition(position);
         turret2.setPosition(position);
+        turretPos = position;
     }
 }
