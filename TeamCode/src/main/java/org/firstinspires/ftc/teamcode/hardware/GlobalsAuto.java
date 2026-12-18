@@ -30,6 +30,7 @@ public class GlobalsAuto {
     // Preloads -> red DOWN hive (nearest), 55.0 in (turret pivot). Start delay + tip wait: RED_DOWN_START_DELAY_S, CAM_*.
     public static double RED_DOWN_SUJAL_TURRET_SHOOT = 0.207;   // 114.1 deg, COMPUTED - check on the field
     public static double RED_DOWN_SUJAL_SHOOTER_VEL = 1960;     // ticks/s, START VALUE (= red up shoot pose 2, 52.4 in) - tune
+    public static double RED_DOWN_SUJAL_SHOOT_AT_S = 5.0;       // preloads shot this long after START (no tip wait), flywheel spins up meanwhile
 
     // ==================== BLUE UP 2 TIP PARK (bluepaths/sankalp_blue_up_2_tip_park = red up turned 180 deg) ====================
     // Started at the red numbers 2026-12-04 - tune on the blue side.

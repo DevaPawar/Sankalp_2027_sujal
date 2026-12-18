@@ -8,12 +8,10 @@ import static org.firstinspires.ftc.teamcode.hardware.GlobalsAuto.*;
 import static org.firstinspires.ftc.teamcode.tele_sequences.InitSequence.initSequence;
 
 import com.arcrobotics.ftclib.command.CommandScheduler;
-import com.arcrobotics.ftclib.command.ConditionalCommand;
 import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.ParallelCommandGroup;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
-import com.arcrobotics.ftclib.command.WaitUntilCommand;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Twist;
@@ -36,12 +34,11 @@ import org.firstinspires.ftc.teamcode.util.RobotLogger;
 import java.util.Locale;
 
 /*
- * RED DOWN SUJAL - half tip + HIVE CAM (sync with the alliance partner): WAIT until our RED DOWN CELL has
- * TIPPED UP (partner scoring), then shoot the preloads, park.
+ * RED DOWN SUJAL - shoot the preloads at RED_DOWN_SUJAL_SHOOT_AT_S (5 s) after START, then park.
+ * NO tip wait (2026-12-18): the shot does not wait for the hive. The HIVE CAM only shows the tip in INIT and logs it.
  * Copy of sankalp_red_down_half_tip_park_cam_auto with the new start / park (sankalp_red_down_half_tip_park_sujal.pp.json).
  * Camera: USB webcam "Webcam 1" zip-tied on the turret (turret points at the CELL from INIT), numbers GlobalsAuto CAM_*.
  *   tipped = a RED DOWN CELL tag (30-33) seen at least CAM_TIP_HEIGHT_IN above the tiles.
- *   No tip by CAM_LATEST_SHOOT_S after START -> shoot anyway (CAM_SHOOT_IF_NO_TIP true) or just park.
  * Paths: autopaths/redpaths/sankalp_red_down_half_tip_park_sujal
  *
  * Start = shoot pose (31.75, 135.75, 180): top-left, robot SIDE against the top wall, FRONT facing the red wall.
@@ -49,10 +46,9 @@ import java.util.Locale;
  *   turret RED_DOWN_SUJAL_TURRET_SHOOT, shooter RED_DOWN_SUJAL_SHOOTER_VEL  (GlobalsAuto, Dashboard changes in INIT are used).
  *
  * TIMELINE (after START)
- *   RED_DOWN_START_DELAY_S          shooter OFF, turret already on the hive (camera watching the CELL)
- *   wait for the tip                at most until CAM_LATEST_SHOOT_S after START
- *   spin up                         flywheel ON only now, shoot at speed or after CAM_SPINUP_TIMEOUT_S anyway
- *   shoot                           flap OPEN, FEED_DELAY_S, feed SLOW until b1-b4 clear CLEAR_S (max SHOT_MAX_S),
+ *   0 s                             flywheel ON, turret on the hive (camera watching the CELL, only logged)
+ *   RED_DOWN_SUJAL_SHOOT_AT_S (5 s) shoot: at speed (normally already; max CAM_SPINUP_TIMEOUT_S more), flap OPEN,
+ *                                   FEED_DELAY_S, feed SLOW until b1-b4 clear CLEAR_S (max SHOT_MAX_S),
  *                                   + AUTO_SHOOT_EXTRA_S, then feed OFF, flap CLOSE
  *   park                            path (max AUTO_PATH_TIMEOUT_S) + everything OFF
  *
@@ -150,7 +146,7 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
             telemetry.addData("Cam tags seen", "%d  (camera %s)", cam.lastDetections.size(), cam.isStreaming() ? "streaming" : "starting ...");
             telemetry.addLine("--------------------------------------------------------------");
             telemetry.addData("Turret / shooter", "%.3f / %.0f ticks/s (RED_DOWN_SUJAL_*)", RED_DOWN_SUJAL_TURRET_SHOOT, RED_DOWN_SUJAL_SHOOTER_VEL);
-            telemetry.addData("Start delay", "%.1f s", RED_DOWN_START_DELAY_S);
+            telemetry.addData("Shot at", "%.1f s after START (no tip wait, flywheel ON from START)", RED_DOWN_SUJAL_SHOOT_AT_S);
             telemetry.addData("Beams b1-b4", beams() + "   (4 preloads -> 1111)");
             telemetry.addData("Pose", poseText());
             telemetry.addData("Log", log.status());
@@ -166,29 +162,21 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
 
         SequentialCommandGroup auto = new SequentialCommandGroup(
 
-                //ToDo 1. PRELOADS at the shoot pose -> red DOWN hive
-                step("1 start delay"),                                               // shooter stays OFF until the tip
+                //ToDo 1. SPIN UP at START, wait until the shot time (no tip wait)
+                step("1 spin up, shot at " + RED_DOWN_SUJAL_SHOOT_AT_S + " s"),
                 turret(robot, RED_DOWN_SUJAL_TURRET_SHOOT),                          // Dashboard change made during INIT
-                new WaitCommand((long) (RED_DOWN_START_DELAY_S * 1000)),             // 0 = no wait
+                spinUp(shooterSS),                                                   // at speed by the shot time
+                new WaitCommand((long) (RED_DOWN_SUJAL_SHOOT_AT_S * 1000)),
 
-                //ToDo 2. WAIT until our DOWN CELL has tipped UP (or it is too late: CAM_LATEST_SHOOT_S after START)
-                step("2 waiting for hive tip"),
-                new WaitUntilCommand(() -> cam.tipped() || matchTimer.seconds() >= CAM_LATEST_SHOOT_S),
-                new InstantCommand(() -> log.event(String.format(Locale.US, "%s at %.2f s",
-                        cam.tipped() ? "TIP confirmed" : "NO TIP by CAM_LATEST_SHOOT_S", matchTimer.seconds()))),
+                //ToDo 2. SHOOT the preloads -> red DOWN hive (the hive cam is only logged)
+                step("2 shoot preloads"),
+                new InstantCommand(() -> log.event(String.format(Locale.US, "SHOT at %.2f s, hive %s",
+                        matchTimer.seconds(), cam.tipped() ? "TIPPED UP" : "not tipped"))),
+                speedThenShoot(robot, intakeSS, shooterSS, CAM_SPINUP_TIMEOUT_S),    // speed, shoot,
+                                                                                     // +AUTO_SHOOT_EXTRA_S, flap CLOSE
 
-                //ToDo 3. SHOOT the preloads - if tipped (or no tip but CAM_SHOOT_IF_NO_TIP), else skip
-                new ConditionalCommand(
-                        new SequentialCommandGroup(                                          // condition TRUE:
-                                step("3 spin up + shoot preloads"),
-                                spinUp(shooterSS),                                           // flywheel ON only now
-                                speedThenShoot(robot, intakeSS, shooterSS, CAM_SPINUP_TIMEOUT_S)), // speed, shoot,
-                                                                                             // +AUTO_SHOOT_EXTRA_S, flap CLOSE
-                        step("3 no tip - shot skipped"),                                     // condition FALSE
-                        () -> cam.tipped() || CAM_SHOOT_IF_NO_TIP),                         // checked when we get here
-
-                //ToDo 4. PARK, everything off
-                step("4 park"),
+                //ToDo 3. PARK, everything off
+                step("3 park"),
                 new ParallelCommandGroup(
                         parkPath = new PathCommand(follower, sankalp_red_down_half_tip_park_sujal.shootToPark(), AUTO_PATH_TIMEOUT_S),
                         stopAll(intakeSS, shooterSS)
@@ -200,8 +188,8 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
 
         matchTimer.reset();
         log.start();
-        log.event(String.format(Locale.US, "used: turret %.3f, shooter %.0f, start delay %.1f s, latest shoot %.1f s, shoot if no tip %b",
-                RED_DOWN_SUJAL_TURRET_SHOOT, RED_DOWN_SUJAL_SHOOTER_VEL, RED_DOWN_START_DELAY_S, CAM_LATEST_SHOOT_S, CAM_SHOOT_IF_NO_TIP));
+        log.event(String.format(Locale.US, "used: turret %.3f, shooter %.0f, shot at %.1f s (no tip wait)",
+                RED_DOWN_SUJAL_TURRET_SHOOT, RED_DOWN_SUJAL_SHOOTER_VEL, RED_DOWN_SUJAL_SHOOT_AT_S));
         CommandScheduler.getInstance().schedule(auto);
 
         // ==================== RUN LOOP ====================
@@ -214,7 +202,7 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
             logRow("RUN");
 
             telemetry.addData("Step", step);
-            telemetry.addData("Time", "%.1f s  (stop waiting for tip at %.1f s)", matchTimer.seconds(), CAM_LATEST_SHOOT_S);
+            telemetry.addData("Time", "%.1f s  (shot at %.1f s)", matchTimer.seconds(), RED_DOWN_SUJAL_SHOOT_AT_S);
             telemetry.addData("Hive cam", cam.statusText());
             telemetry.addData("Pose", poseText());
             telemetry.addData("Shooter", "%.0f / %.0f  ready %b", shooterSS.velocity, shooterSS.target, shooterSS.isReadyToShoot());
@@ -253,9 +241,9 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
     private String tipHeadline() {
         if (!cam.isStreaming()) return "CAMERA STARTING ... (wait)";
         if (!cam.targetSeen) return "CELL NOT SEEN - check the turret / camera points at the red DOWN hive";
-        if (cam.tipped()) return ">>> TIPPED UP <<<  the auto shoots right after the start delay";
+        if (cam.tipped()) return ">>> TIPPED UP <<<";
         if (cam.tippedNow) return String.format(Locale.US, "TIPPING? confirming (%.1f s) ...", CAM_TIP_CONFIRM_S);
-        return String.format(Locale.US, "LOWERED - not tipped (%.1f in below the tip height), waits for the partner",
+        return String.format(Locale.US, "LOWERED - not tipped (%.1f in below the tip height)",
                 CAM_TIP_HEIGHT_IN - cam.targetHeight);
     }
 
