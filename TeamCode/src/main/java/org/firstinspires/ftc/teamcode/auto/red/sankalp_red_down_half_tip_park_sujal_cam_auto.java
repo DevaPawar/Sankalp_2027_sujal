@@ -56,6 +56,10 @@ import java.util.Locale;
  *                                   + AUTO_SHOOT_EXTRA_S, then feed OFF, flap CLOSE
  *   park                            path (max AUTO_PATH_TIMEOUT_S) + everything OFF
  *
+ * INIT TIP CHECK (Driver Station): live RED DOWN CELL state from the hive cam - NOT SEEN / lowered / confirming /
+ *   TIPPED UP, its height vs CAM_TIP_HEIGHT_IN, the lowest + highest height seen in INIT, how often it tipped in INIT.
+ *   Tip the hive by hand in INIT to check the camera before the match.
+ *
  * RUN LOG (util/RobotLogger): every run -> Control Hub /sdcard/FIRST/robotlogs/red_down_sujal_cam_<date_time>.csv
  *   written on its own thread (no loop time), only values the loop already has (no extra hub reads).
  *   INIT: all GlobalsAuto + GlobalsTeleOp values, a sample every INIT_LOG_MS.  RUN: a sample EVERY loop:
@@ -87,6 +91,12 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
     private final ElapsedTime initLogTimer = new ElapsedTime();
     private double loopMs = 0;
     private PathCommand parkPath;
+
+    // ---- INIT tip check (Driver Station) ----
+    private boolean initTipped = false;                                       // last confirmed state in INIT
+    private int initTipCount = 0;                                             // lowered -> TIPPED UP in INIT
+    private double initMinHeight = Double.NaN, initMaxHeight = Double.NaN;    // CELL heights seen in INIT (in)
+    private final ElapsedTime initTipTimer = new ElapsedTime();               // since the last tip change
 
     @Override
     public void runOpMode() {
@@ -124,12 +134,24 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
                 logRow("INIT");
             }
 
+            updateInitTip();
+
             telemetry.addLine("RED DOWN SUJAL - robot at SHOOT (31.75, 135.75) facing the RED WALL (180), side on the top wall");
+            telemetry.addLine("------------------ HIVE TIP (RED DOWN CELL) ------------------");
+            telemetry.addLine(tipHeadline());
+            telemetry.addData("Cell height", cam.targetSeen
+                    ? String.format(Locale.US, "%.1f in  (tipped at >= %.1f in)  range %.1f in  %s",
+                            cam.targetHeight, CAM_TIP_HEIGHT_IN, cam.targetRange, cam.targetLabel)
+                    : "-  (cell not in the picture)");
+            telemetry.addData("Heights seen in INIT", "lowest %s / highest %s in",
+                    heightText(initMinHeight), heightText(initMaxHeight));
+            telemetry.addData("Tipped in INIT", "%d time(s), now %s for %.1f s",
+                    initTipCount, initTipped ? "TIPPED UP" : "not tipped", initTipTimer.seconds());
+            telemetry.addData("Cam tags seen", "%d  (camera %s)", cam.lastDetections.size(), cam.isStreaming() ? "streaming" : "starting ...");
+            telemetry.addLine("--------------------------------------------------------------");
             telemetry.addData("Turret / shooter", "%.3f / %.0f ticks/s (RED_DOWN_SUJAL_*)", RED_DOWN_SUJAL_TURRET_SHOOT, RED_DOWN_SUJAL_SHOOTER_VEL);
             telemetry.addData("Start delay", "%.1f s", RED_DOWN_START_DELAY_S);
             telemetry.addData("Beams b1-b4", beams() + "   (4 preloads -> 1111)");
-            telemetry.addData("Hive cam", cam.statusText());
-            telemetry.addData("Cam tags seen", cam.lastDetections.size());
             telemetry.addData("Pose", poseText());
             telemetry.addData("Log", log.status());
             telemetry.update();
@@ -211,6 +233,34 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
 
     private InstantCommand step(String name) {
         return new InstantCommand(() -> step = name);
+    }
+
+    /** INIT: lowest / highest CELL height seen, and each lowered -> TIPPED UP change (also an E line in the log). */
+    private void updateInitTip() {
+        if (cam.targetSeen) {
+            initMinHeight = Double.isNaN(initMinHeight) ? cam.targetHeight : Math.min(initMinHeight, cam.targetHeight);
+            initMaxHeight = Double.isNaN(initMaxHeight) ? cam.targetHeight : Math.max(initMaxHeight, cam.targetHeight);
+        }
+        if (cam.tipped() != initTipped) {
+            initTipped = cam.tipped();
+            if (initTipped) initTipCount++;
+            initTipTimer.reset();
+            log.event(initTipped ? "INIT tip: TIPPED UP" : "INIT tip: lowered");
+        }
+    }
+
+    /** One line for the drivers: what the hive cam says about our RED DOWN CELL right now. */
+    private String tipHeadline() {
+        if (!cam.isStreaming()) return "CAMERA STARTING ... (wait)";
+        if (!cam.targetSeen) return "CELL NOT SEEN - check the turret / camera points at the red DOWN hive";
+        if (cam.tipped()) return ">>> TIPPED UP <<<  the auto shoots right after the start delay";
+        if (cam.tippedNow) return String.format(Locale.US, "TIPPING? confirming (%.1f s) ...", CAM_TIP_CONFIRM_S);
+        return String.format(Locale.US, "LOWERED - not tipped (%.1f in below the tip height), waits for the partner",
+                CAM_TIP_HEIGHT_IN - cam.targetHeight);
+    }
+
+    private static String heightText(double inches) {
+        return Double.isNaN(inches) ? "-" : String.format(Locale.US, "%.1f", inches);
     }
 
     private void stopEverything() {
