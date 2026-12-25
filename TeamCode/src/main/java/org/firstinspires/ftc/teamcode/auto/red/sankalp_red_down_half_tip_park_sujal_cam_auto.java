@@ -29,12 +29,12 @@ import org.firstinspires.ftc.teamcode.subsystems.HiveCamSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem1;
 import org.firstinspires.ftc.teamcode.util.PoseStore;
-import org.firstinspires.ftc.teamcode.util.RobotLogger;
+import org.firstinspires.ftc.teamcode.sujal.RobotLogger;
 
 import java.util.Locale;
 
 /*
- * RED DOWN SUJAL - shoot the preloads at RED_DOWN_SUJAL_SHOOT_AT_S (5 s) after START, then park.
+ * RED DOWN SUJAL - at RED_DOWN_SUJAL_SHOOT_AT_S (5 s) after START: flywheel ON, shoot the preloads, then park.
  * NO tip wait (2026-12-18): the shot does not wait for the hive. The HIVE CAM only shows the tip in INIT and logs it.
  * Copy of sankalp_red_down_half_tip_park_cam_auto with the new start / park (sankalp_red_down_half_tip_park_sujal.pp.json).
  * Camera: USB webcam "Webcam 1" zip-tied on the turret (turret points at the CELL from INIT), numbers GlobalsAuto CAM_*.
@@ -46,8 +46,8 @@ import java.util.Locale;
  *   turret RED_DOWN_SUJAL_TURRET_SHOOT, shooter RED_DOWN_SUJAL_SHOOTER_VEL  (GlobalsAuto, Dashboard changes in INIT are used).
  *
  * TIMELINE (after START)
- *   0 s                             flywheel ON, turret on the hive (camera watching the CELL, only logged)
- *   RED_DOWN_SUJAL_SHOOT_AT_S (5 s) shoot: at speed (normally already; max CAM_SPINUP_TIMEOUT_S more), flap OPEN,
+ *   0 s                             flywheel OFF, turret on the hive (camera watching the CELL, only logged)
+ *   RED_DOWN_SUJAL_SHOOT_AT_S (5 s) flywheel ON, shoot at speed (max CAM_SPINUP_TIMEOUT_S), flap OPEN,
  *                                   FEED_DELAY_S, feed SLOW until b1-b4 clear CLEAR_S (max SHOT_MAX_S),
  *                                   + AUTO_SHOOT_EXTRA_S, then feed OFF, flap CLOSE
  *   park                            path (max AUTO_PATH_TIMEOUT_S) + everything OFF
@@ -56,7 +56,7 @@ import java.util.Locale;
  *   TIPPED UP, its height vs CAM_TIP_HEIGHT_IN, the lowest + highest height seen in INIT, how often it tipped in INIT.
  *   Tip the hive by hand in INIT to check the camera before the match.
  *
- * RUN LOG (util/RobotLogger): every run -> Control Hub /sdcard/FIRST/robotlogs/red_down_sujal_cam_<date_time>.csv
+ * RUN LOG (sujal/RobotLogger): every run -> Control Hub /sdcard/FIRST/robotlogs/red_down_sujal_cam_<date_time>.csv
  *   written on its own thread (no loop time), only values the loop already has (no extra hub reads).
  *   INIT: all GlobalsAuto + GlobalsTeleOp values, a sample every INIT_LOG_MS.  RUN: a sample EVERY loop:
  *   loop time, step, battery, pose + speed, beams, intake / feeder, flap / servo2 / turret, flywheel, hive cam.
@@ -146,7 +146,7 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
             telemetry.addData("Cam tags seen", "%d  (camera %s)", cam.lastDetections.size(), cam.isStreaming() ? "streaming" : "starting ...");
             telemetry.addLine("--------------------------------------------------------------");
             telemetry.addData("Turret / shooter", "%.3f / %.0f ticks/s (RED_DOWN_SUJAL_*)", RED_DOWN_SUJAL_TURRET_SHOOT, RED_DOWN_SUJAL_SHOOTER_VEL);
-            telemetry.addData("Shot at", "%.1f s after START (no tip wait, flywheel ON from START)", RED_DOWN_SUJAL_SHOOT_AT_S);
+            telemetry.addData("Shot at", "%.1f s after START: flywheel ON, shoots at speed (no tip wait)", RED_DOWN_SUJAL_SHOOT_AT_S);
             telemetry.addData("Beams b1-b4", beams() + "   (4 preloads -> 1111)");
             telemetry.addData("Pose", poseText());
             telemetry.addData("Log", log.status());
@@ -162,16 +162,16 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
 
         SequentialCommandGroup auto = new SequentialCommandGroup(
 
-                //ToDo 1. SPIN UP at START, wait until the shot time (no tip wait)
-                step("1 spin up, shot at " + RED_DOWN_SUJAL_SHOOT_AT_S + " s"),
+                //ToDo 1. WAIT until the shot time, flywheel OFF (no tip wait)
+                step("1 wait, shot at " + RED_DOWN_SUJAL_SHOOT_AT_S + " s"),
                 turret(robot, RED_DOWN_SUJAL_TURRET_SHOOT),                          // Dashboard change made during INIT
-                spinUp(shooterSS),                                                   // at speed by the shot time
                 new WaitCommand((long) (RED_DOWN_SUJAL_SHOOT_AT_S * 1000)),
 
-                //ToDo 2. SHOOT the preloads -> red DOWN hive (the hive cam is only logged)
-                step("2 shoot preloads"),
-                new InstantCommand(() -> log.event(String.format(Locale.US, "SHOT at %.2f s, hive %s",
+                //ToDo 2. SPIN UP + SHOOT the preloads -> red DOWN hive (the hive cam is only logged)
+                step("2 spin up + shoot preloads"),
+                new InstantCommand(() -> log.event(String.format(Locale.US, "SHOT STEP at %.2f s, hive %s",
                         matchTimer.seconds(), cam.tipped() ? "TIPPED UP" : "not tipped"))),
+                spinUp(shooterSS),                                                   // flywheel ON only now
                 speedThenShoot(robot, intakeSS, shooterSS, CAM_SPINUP_TIMEOUT_S),    // speed, shoot,
                                                                                      // +AUTO_SHOOT_EXTRA_S, flap CLOSE
 
@@ -181,8 +181,8 @@ public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode 
                         parkPath = new PathCommand(follower, sankalp_red_down_half_tip_park_sujal.shootToPark(), AUTO_PATH_TIMEOUT_S),
                         stopAll(intakeSS, shooterSS)
                 ),
-                new InstantCommand(() -> log.event(String.format(Locale.US, "PARK %s at %.2f s, pose %s",
-                        parkPath.timedOut() ? "TIMED OUT (stuck?)" : "arrived", matchTimer.seconds(), poseText()))),
+                new InstantCommand(() -> log.event(String.format(Locale.US, "PARK %s after %.2f s (now %.2f s), pose %s",
+                        parkPath.timedOut() ? "TIMED OUT (stuck?)" : "arrived", parkPath.seconds(), matchTimer.seconds(), poseText()))),
                 step("DONE")
         );
 
