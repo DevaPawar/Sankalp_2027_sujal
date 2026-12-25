@@ -21,6 +21,14 @@ public class GlobalsAuto {
     public static double RED_UP_SHOOTER_VEL_SHOOT_POSE_2 = 1960;   // ticks/s
     // (the shooter speeds are for this auto only; TeleOp keeps SHOOTER_V1_VELOCITY)
 
+    // ==================== RED UP 2 TIP PARK SUJAL (sankalp_red_up_2_tip_park_sujal) ====================
+    // SHOOT POSE 1 = START (40.75, 8.75, 270): preloads -> red UP hive, 43.7 in (turret pivot)
+    // Measure in TeleOp 4 TEST MODE with the robot on this START, WITHOUT the shoot pose buttons
+    // (those reset to the OLD start and change RED_UP_TURRET_SHOOT1), then type the numbers in here.
+    public static double RED_UP_SUJAL_TURRET_SHOOT1 = 0.398;   // 157.1 deg, COMPUTED - not measured yet
+    public static double RED_UP_SUJAL_SHOOTER_VEL_SHOOT_POSE_1 = 1980;   // ticks/s, START VALUE (old pose 1, 49.6 in) - tune
+    // SHOOT POSE 2 = SHOOT (28.75, 132.75, 90), the same pose as the red up auto above: uses RED_UP_TURRET_SHOOT2 + RED_UP_SHOOTER_VEL_SHOOT_POSE_2
+
     // ==================== RED DOWN (full tip flower intake + park, half tip park) ====================
     // Start = shoot pose (28.75, 132.75, 90) = red up SHOOT POSE 2 -> shots use RED_UP_TURRET_SHOOT2 + RED_UP_SHOOTER_VEL_SHOOT_POSE_2
     public static double RED_DOWN_START_DELAY_S = 5;    // wait after START before the first shot (0 = none)
