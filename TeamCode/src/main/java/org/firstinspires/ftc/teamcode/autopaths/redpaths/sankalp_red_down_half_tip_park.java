@@ -12,7 +12,8 @@ import com.pedropathing.paths.Path;
  * Order: shootToPark
  * Start the follower at START (= the shoot pose). Heading 90 the whole auto.
  */
-public class sankalp_red_down_half_tip_park {
+public class
+sankalp_red_down_half_tip_park {
 
     private static final PoseFactory DEG = PoseFactory.degrees();
 
