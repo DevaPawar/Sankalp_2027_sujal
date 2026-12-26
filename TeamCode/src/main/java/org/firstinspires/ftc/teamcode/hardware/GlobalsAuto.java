@@ -31,11 +31,11 @@ public class GlobalsAuto {
 
     // ==================== RED UP 2 TIP PARK V3, no flower (sankalp_red_up_2_tip_park_v3) ====================
     // SHOOT POSE 1 = START (40.75, 8.75, 270): preloads -> red UP hive, 43.7 in (same start as SUJAL above)
-    public static double RED_UP_V3_TURRET_SHOOT1 = 0.398;   // 157.1 deg, COMPUTED - not measured yet
-    public static double RED_UP_V3_SHOOTER_VEL_SHOOT_POSE_1 = 1980;   // ticks/s, START VALUE - tune
+    public static double RED_UP_V3_TURRET_SHOOT1 = 0.398;   // 157.1 deg, COMPUTED (formula gave 0.341 where 0.34 was measured) - check
+    public static double RED_UP_V3_SHOOTER_VEL_SHOOT_POSE_1 = 2000;   // ticks/s, START VALUE (= RED_UP pose 1, 2000) - tune
     // SHOOT POSE 2 = SHOOT (22.06, 125.76, 90): garden pollen -> red DOWN hive, 51.1 in (turret pivot)
-    public static double RED_UP_V3_TURRET_SHOOT2 = 0.697;   // 224.3 deg, COMPUTED - not measured yet
-    public static double RED_UP_V3_SHOOTER_VEL_SHOOT_POSE_2 = 1960;   // ticks/s, START VALUE (old shoot pose 2, 52.4 in) - tune
+    public static double RED_UP_V3_TURRET_SHOOT2 = 0.697;   // 224.3 deg, COMPUTED (formula gave 0.649 where 0.66 was measured) - check
+    public static double RED_UP_V3_SHOOTER_VEL_SHOOT_POSE_2 = 2000;   // ticks/s, START VALUE (= RED_UP pose 2, 52.4 in, 2000) - tune
     // Measure both in TeleOp 4 TEST MODE with the robot on each pose, WITHOUT the shoot pose buttons
     // (those reset to the V2 poses and change the RED_UP_* numbers), then type the numbers in here.
 
