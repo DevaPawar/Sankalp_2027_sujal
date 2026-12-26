@@ -50,7 +50,7 @@ import java.util.Locale;
  * RED UP - 2 tip + FLOWER + park, V4 LOG (sujal). V3 LOG auto (2026-12-26) with the flower added:
  *   1 preload shot at START -> 2 garden + intake + nudge -> 3 blue, stop at MID, turn CW, green, stop at SHOOT
  *   -> 4 shot 2 -> 5 SHOOT -> FLOWER (flower deploy DOWN = servo2 OPEN, turret to RED_UP_V4_TURRET_FLOWER, intake)
- *   -> 6 SHOT 3 FROM THE FLOWER (straighten to 90, deploy UP) -> 7 park from the flower.
+ *   -> 6 SHOT 3 FROM THE FLOWER (where the robot stopped, deploy UP, wait) -> 7 park from the flower.
  *   Steps 5-6 only if shot 2 is done before RED_UP_V4_FLOWER_LATEST_S (else straight from SHOOT to park, logged).
  * Paths: autopaths/redpaths/sankalp_red_up_2_tip_flower_park_v4. Numbers: GlobalsAuto RED_UP_V4_* + AUTO_*.
  *
@@ -59,7 +59,7 @@ import java.util.Locale;
  *   RUN, EVERY loop (not the STOP loop: the hubs read junk then): pose, speed, follower target + error, Foresight,
  *         drive powers, raw pods + navX, beams, intake / feeder, flap, servo2, turret, shooter.
  *   E lines: every change + each leg START / END (yellow, nudge, blue, settle-mid, turn, green, settle-shoot,
- *         to-flower, settle-flower, park), intake results, the flower skip decision.
+ *         to-flower, park), intake results, the flower skip decision.
  */
 @Autonomous(name = "Red Up 2 Tip Flower Park V4 LOG", group = "Red", preselectTeleOp = "Simple TeleOp 1 (Cycles, hub PIDF)")
 public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
@@ -148,7 +148,6 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
         Path toGarden = sankalp_red_up_2_tip_flower_park_v4.preloadToGarden();
         Path toFlower = sankalp_red_up_2_tip_flower_park_v4.shootToFlower();
         Path flowerToPark = sankalp_red_up_2_tip_flower_park_v4.flowerToPark();
-        Pose flowerPose = sankalp_red_up_2_tip_flower_park_v4.FLOWER;
         Path toPark = sankalp_red_up_2_tip_flower_park_v4.shootToPark();
 
         SequentialCommandGroup auto = new SequentialCommandGroup(
@@ -206,15 +205,11 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
                                         flowerIntake = new IntakeUntilFullCommand(robot, intakeSS, follower, RED_UP_V4_FLOWER_INTAKE_S)
                                 ),
 
-                                //ToDo 5. SHOT 3 at the FLOWER: straighten to 90 on the flower pose (pushing twists the robot ~3 deg)
-                                //        + deploy UP at the same time (turret is already aimed), then shoot -> red DOWN hive
+                                //ToDo 5. SHOT 3 at the FLOWER, right where the robot is (it holds that spot): deploy UP
+                                //        (turret is already aimed), wait, then shoot -> red DOWN hive
                                 step("6 shoot from flower", () -> safe("intake", () -> logIntake("INTAKE flower", flowerIntake))),
-                                new ParallelCommandGroup(
-                                        settleLeg("settle-flower", flowerPose),
-                                        new SequentialCommandGroup(
-                                                servo2Up(shooterSS),                                     // flower deploy UP
-                                                new WaitCommand((long) (RED_UP_V4_SERVO2_UP_WAIT_S * 1000)))
-                                ),
+                                servo2Up(shooterSS),                                                 // flower deploy UP
+                                new WaitCommand((long) (RED_UP_V4_SERVO2_UP_WAIT_S * 1000)),
                                 new WaitCommand((long) (RED_UP_V4_FLOWER_SHOT_WAIT_S * 1000)),   // flower pollen: wait, then shoot
                                 speedThenShoot(robot, intakeSS, shooterSS, AUTO_SPINUP_TIMEOUT_S),
 
