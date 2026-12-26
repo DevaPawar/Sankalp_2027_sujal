@@ -46,9 +46,9 @@ public class GlobalsAuto {
     public static double RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_1 = 2000;
     public static double RED_UP_V4_TURRET_SHOOT2 = 0.661;         // V4 SHOOT (27, 127, 90) -> red DOWN hive (kept as set on the field)
     public static double RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_2 = 1950;
-    // SHOT 3 = FLOWER (46.25, 125.75, 90) -> red DOWN hive (nearest), 38.4 in from the turret pivot. Turret angle 197.4 deg:
-    // COMPUTED (same formula as every other turret value here). Robot 3 deg twisted = 0.014 different -> the auto first
-    // straightens to 90 at the flower (settle). If it shoots to one side: right of the hive -> lower, left -> higher.
+    // SHOT 3 at the flower, where the robot really stops (~46.3-47.1, 125.4-126.0; FLOWER is y 127.75 but the flower blocks it)
+    // -> red DOWN hive (nearest), ~38.4 in. COMPUTED for (46.25, 125.75, 90). The robot often stands 3-4 deg twisted there
+    // (logs) = ~0.014 more. If it shoots to one side: right of the hive -> lower, left -> higher.
     public static double RED_UP_V4_TURRET_FLOWER = 0.578;
     public static double RED_UP_V4_SHOOTER_VEL_FLOWER = 1950;     // ticks/s, START VALUE (closer than shot 1 / 2: 38 in) - tune
     public static double RED_UP_V4_FLOWER_INTAKE_S = 3.0;         // flower: after ARRIVING intake until all 4 beams, at most this long
