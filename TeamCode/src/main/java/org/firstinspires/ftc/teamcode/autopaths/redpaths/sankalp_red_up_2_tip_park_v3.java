@@ -28,7 +28,7 @@ public class sankalp_red_up_2_tip_park_v3 {
     public static final Pose START          = DEG.of(40.75,   8.75, 270);   // = shoot pose 1 (preloads -> red UP hive)
     public static final Pose GARDEN         = DEG.of( 5.75,   8.75, 270);
     public static final Pose MID            = DEG.of(23.00,  63.57, 270);   // end of gardenToShoot, the robot stops here
-    public static final Pose SHOOT          = DEG.of(28, 126,  90);   // = shoot pose 2 (garden pollen -> red DOWN hive)
+    public static final Pose SHOOT          = DEG.of(28, 127,  90);   // = shoot pose 2 (garden pollen -> red DOWN hive)
                                                                       // (was 29.07, 128.28 until "coordinate push" 2026-12-26)
     public static final Pose PARK           = DEG.of( 8.00, 120,  90);   // (was 8, 125)
 
