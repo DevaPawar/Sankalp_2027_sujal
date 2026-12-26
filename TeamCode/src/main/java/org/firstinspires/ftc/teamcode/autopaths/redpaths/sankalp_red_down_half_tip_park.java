@@ -20,7 +20,7 @@ sankalp_red_down_half_tip_park {
     // Poses
     public static final Pose START = DEG.of(28.75, 132.75, 90);   // also the shoot pose
     public static final Pose SHOOT = START;
-    public static final Pose PARK  = DEG.of(10.75, 122.75, 90);
+    public static final Pose PARK  = DEG.of(8, 125, 90);
 
     // 1. start/shoot -> park, holding 90
     public static Path shootToPark() {
