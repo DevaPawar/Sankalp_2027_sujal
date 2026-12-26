@@ -22,6 +22,7 @@ import com.arcrobotics.ftclib.command.WaitUntilCommand;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.autopaths.redpaths.sankalp_red_down_full_tip_flowerintake_and_park;
@@ -50,6 +51,7 @@ import java.util.Locale;
  *   ParallelRaceGroup(a, b)          -> a and b together, finished when EITHER one finishes
  * PATHS: new PathCommand(follower, P.somePath(), timeoutS [, speed 0..1 = max speed for that path])
  */
+@Disabled
 @Autonomous(name = "Red Down Full Tip Flower Park", group = "Red", preselectTeleOp = "Simple TeleOp 1 (Cycles, hub PIDF)")
 public class sankalp_red_down_full_tip_flowerintake_and_park_auto extends LinearOpMode {
 

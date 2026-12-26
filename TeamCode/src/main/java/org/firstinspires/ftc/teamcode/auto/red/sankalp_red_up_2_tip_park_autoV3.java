@@ -18,6 +18,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.paths.Path;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.autopaths.redpaths.sankalp_red_up_2_tip_park_v3;
@@ -54,6 +55,7 @@ import java.util.Locale;
  * Numbers: GlobalsAuto (RED_UP_V3_*, AUTO_*) + GlobalsTeleOp (beam timings, servo positions).
  * Find turret / shooter numbers in Simple TeleOp 4 TEST MODE.
  */
+@Disabled
 @Autonomous(name = "Red Up 2 Tip Park V3 (no flower)", group = "Red", preselectTeleOp = "Simple TeleOp 1 (Cycles, hub PIDF)")
 public class sankalp_red_up_2_tip_park_autoV3 extends LinearOpMode {
 

@@ -18,6 +18,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Twist;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -70,6 +71,7 @@ import java.util.Locale;
  *   ParallelCommandGroup(a, b)       -> a and b together, finished when BOTH are finished
  * PATHS: new PathCommand(follower, P.somePath(), timeoutS [, speed 0..1 = max speed for that path])
  */
+@Disabled
 @Autonomous(name = "Red Down Half Tip Park CAM (Sujal)", group = "Red", preselectTeleOp = "Simple TeleOp 1 (Cycles, hub PIDF)")
 public class sankalp_red_down_half_tip_park_sujal_cam_auto extends LinearOpMode {
 
