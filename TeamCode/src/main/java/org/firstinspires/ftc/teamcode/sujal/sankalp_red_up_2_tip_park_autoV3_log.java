@@ -154,7 +154,7 @@ public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
                 ),
 
                 //ToDo 3. GARDEN -> MID (hold 270) -> turn on the spot to 90 -> SHOOT POSE 2 (hold 90), shoot -> red DOWN hive
-                step("3 garden to shoot", () -> logIntake("INTAKE garden", gardenIntake)),
+                step("3 garden to shoot", () -> safe("intake", () -> logIntake("INTAKE garden", gardenIntake))),
                 new ParallelCommandGroup(
                         new SequentialCommandGroup(
                                 pathLeg("blue", blue, new PathCommand(follower, blue, AUTO_PATH_TIMEOUT_S)),
@@ -207,6 +207,7 @@ public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
             telemetry.addData("Flap / servo2", shooterSS.flap + " / " + shooterSS.servo2);
             telemetry.addData("Time / loop", "%.1f s / %.1f ms", matchTimer.seconds(), loopMs);
             telemetry.addData("Log", log.status());
+            if (lastLogError != null) telemetry.addData("Log error", lastLogError);
             telemetry.update();
         }
 
@@ -243,7 +244,7 @@ public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
 
     /** A path, run exactly as is, with START / END lines. */
     private LoggedCommand pathLeg(String name, Path path, PathCommand cmd) {
-        return new LoggedCommand(cmd, () -> {
+        return new LoggedCommand(cmd, () -> safe("leg " + name + " start", () -> {
             leg = name;
             legTimer.reset();
             legStartPose = follower.pose();
@@ -255,7 +256,7 @@ public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
                     name, matchTimer.seconds(), poseText(), a.x(), a.y(), Math.toDegrees(a.heading()),
                     e.x(), e.y(), Math.toDegrees(e.heading()),
                     p.distance(a), fwdErr(p, a), leftErr(p, a), headingDiffDeg(a.heading(), p.heading()), follower.mode()));
-        }, interrupted -> {
+        }), interrupted -> safe("leg " + name + " end", () -> {
             Pose e = path.endPose(), p = follower.pose();
             log.event(String.format(Locale.US,
                     "LEG %s END after %.2f s (%s): pose %s | error to path end %.2f in (fwd %.2f, left %.2f), heading %.1f deg |"
@@ -264,13 +265,13 @@ public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
                     p.distance(e), fwdErr(p, e), leftErr(p, e), headingDiffDeg(e.heading(), p.heading()),
                     speed(), Math.toDegrees(follower.twist().omega)));
             leg = name + "-end";
-        });
+        }));
     }
 
     /** The turn on the spot at MID, run exactly as is, with START / END lines (+ how far the robot slid). */
     private LoggedCommand turnLeg(TurnCommand cmd) {
         Pose target = sankalp_red_up_2_tip_park_v3.MID_TURNED;
-        return new LoggedCommand(cmd, () -> {
+        return new LoggedCommand(cmd, () -> safe("turn start", () -> {
             leg = "turn";
             legTimer.reset();
             legStartPose = follower.pose();
@@ -278,7 +279,7 @@ public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
                             + " off target by %.2f in, heading to go %.1f deg | speed %.1f in/s",
                     matchTimer.seconds(), poseText(), target.x(), target.y(), Math.toDegrees(target.heading()),
                     legStartPose.distance(target), headingDiffDeg(target.heading(), legStartPose.heading()), speed()));
-        }, interrupted -> {
+        }), interrupted -> safe("turn end", () -> {
             Pose p = follower.pose();
             log.event(String.format(Locale.US, "LEG turn END after %.2f s (%s): pose %s | heading error %.1f deg |"
                             + " slid %.2f in during the turn (from turn start), %.2f in from MID | turn rate %.1f deg/s",
@@ -287,7 +288,16 @@ public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
                     poseText(), headingDiffDeg(target.heading(), p.heading()),
                     p.distance(legStartPose), p.distance(target), Math.toDegrees(follower.twist().omega)));
             leg = "turn-end";
-        });
+        }));
+    }
+
+    /** Runs a log action; an error in it is logged, never thrown (the auto keeps running). */
+    private void safe(String where, Runnable r) {
+        try {
+            r.run();
+        } catch (RuntimeException e) {
+            logError(where, e);
+        }
     }
 
     /** E line: how an intake ended + the beams. */
@@ -362,6 +372,24 @@ public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
 
     /** One sample - only values this loop already has (no hub reads). Same order as the columns in startLog(). */
     private void logRow(String phase) {
+        try {
+            logRowUnsafe(phase);
+        } catch (RuntimeException e) {
+            log.commit();                       // finish the row (missing cells empty) so the next one works
+            logError("sample", e);
+        }
+    }
+
+    /** First error of each kind -> one E line + telemetry; the auto keeps running. */
+    private void logError(String where, RuntimeException e) {
+        if (logErrors++ < 5) log.event("LOG ERROR in " + where + " (auto keeps running): " + e);
+        lastLogError = where + ": " + e;
+    }
+
+    private int logErrors = 0;
+    private String lastLogError = null;
+
+    private void logRowUnsafe(String phase) {
         Pose p = follower.pose();
         Twist v = follower.twist();
         Follower.Mode mode = follower.mode();
@@ -404,7 +432,7 @@ public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
             log.add(foresight.translationalError());
             log.add(Math.toDegrees(foresight.headingError()));
             log.add(foresight.targetVelocity());
-            log.add(follower.tangentialVelocity());
+            log.add(probe.debug("tangentialSpeed"));   // NOT follower.tangentialVelocity(): crashes before the first path
             log.add(foresight.isBraking());
             log.add(follower.completion());
             log.add(follower.parametricCompletion());
