@@ -75,8 +75,8 @@ public class Constants {
         c.xPodName.set("br");//"br"
         c.yPodName.set("fr");//"fr"
         c.imuName.set("navx");
-        c.xPodOffset.set(3.6765130690951917);
-        c.yPodOffset.set(0.875442216289385);
+        c.xPodOffset.set(-1.42);
+        c.yPodOffset.set(-6.6);
         c.forwardTicksToInches.set(7.162262789951185E-4);
         c.strafeTicksToInches.set(7.162978647268316E-4);
         c.xPodDirection.set(Encoder.REVERSE);
@@ -112,7 +112,7 @@ public class Constants {
                 c.coast.set(Controller.proportionalFeedforward(0.00934277181344666));
                 c.brake.set(Controller.proportionalFeedforward(0.007941356041429662));
 
-                c.headingFeedback.set(Controller.proportional(3.6067659168789215));
+                c.headingFeedback.set(Controller.proportional(2)); //3.6067659168789215
                 c.headingBrakeCoefficients.set(Vector2D.cartesian(0.07752373646325772, 0.003123497245110186));
 
                 c.linearBrakeCoefficients.set(Matrix.diag(0.08377394062752297, 0.06975942324848489));
