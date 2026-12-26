@@ -15,12 +15,14 @@ import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.ParallelCommandGroup;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.paths.Path;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.autopaths.redpaths.sankalp_red_up_2_tip_park_v3;
 import org.firstinspires.ftc.teamcode.commands.IntakeUntilFullCommand;
+import org.firstinspires.ftc.teamcode.commands.NudgeCommand;
 import org.firstinspires.ftc.teamcode.commands.PathCommand;
 import org.firstinspires.ftc.teamcode.commands.SettleCommand;
 import org.firstinspires.ftc.teamcode.commands.TurnCommand;
@@ -110,6 +112,9 @@ public class sankalp_red_up_2_tip_park_autoV3 extends LinearOpMode {
         // ==================== THE AUTO (made at START, so Dashboard changes during INIT are used) ====================
         shooterSS.velocityOverride = RED_UP_V3_SHOOTER_VEL_SHOOT_POSE_1;
 
+        Path toGarden = sankalp_red_up_2_tip_park_v3.preloadToGarden();
+        IntakeUntilFullCommand gardenIntake = new IntakeUntilFullCommand(robot, intakeSS, follower, AUTO_GARDEN_INTAKE_S);
+
         SequentialCommandGroup auto = new SequentialCommandGroup(
 
                 //ToDo 1. PRELOADS at shoot pose 1 (= START) -> red UP hive
@@ -122,11 +127,15 @@ public class sankalp_red_up_2_tip_park_autoV3 extends LinearOpMode {
                 step("2 to garden + intake"),
                 flapClose(shooterSS),
                 new ParallelCommandGroup(
-                        new PathCommand(follower, sankalp_red_up_2_tip_park_v3.preloadToGarden(), AUTO_PATH_TIMEOUT_S),
-//                        new PathCommand(follower, sankalp_red_up_2_tip_park_v3.preloadToGarden(), AUTO_PATH_TIMEOUT_S, 0.6), // SLOWER: max 60 % speed
+                        new SequentialCommandGroup(
+                                new PathCommand(follower, toGarden, AUTO_PATH_TIMEOUT_S),
+//                                new PathCommand(follower, toGarden, AUTO_PATH_TIMEOUT_S, 0.6), // SLOWER: max 60 % speed
+                                // NUDGE: back out AUTO_NUDGE_BACK_IN the way it came in, drive in again (stuck pollen)
+                                new NudgeCommand(follower, toGarden, gardenIntake::wasFull)
+                        ),
                         // intake + feeder ON (TeleOp beam rules), stops when all 4 beams are broken,
-                        // else AUTO_GARDEN_INTAKE_S after the robot ARRIVED
-                        new IntakeUntilFullCommand(robot, intakeSS, follower, AUTO_GARDEN_INTAKE_S)
+                        // else AUTO_GARDEN_INTAKE_S after the robot ARRIVED (keeps running during the nudge)
+                        gardenIntake
                 ),
 
                 //ToDo 3. GARDEN -> MID (hold 270) -> turn on the spot to 90 -> SHOOT POSE 2 (hold 90), shoot -> red DOWN hive

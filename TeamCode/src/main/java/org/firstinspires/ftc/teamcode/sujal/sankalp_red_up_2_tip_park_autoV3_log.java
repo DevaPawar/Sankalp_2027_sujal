@@ -27,6 +27,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.autopaths.redpaths.sankalp_red_up_2_tip_park_v3;
 import org.firstinspires.ftc.teamcode.commands.IntakeUntilFullCommand;
+import org.firstinspires.ftc.teamcode.commands.NudgeCommand;
 import org.firstinspires.ftc.teamcode.commands.PathCommand;
 import org.firstinspires.ftc.teamcode.commands.SettleCommand;
 import org.firstinspires.ftc.teamcode.commands.TurnCommand;
@@ -155,7 +156,10 @@ public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
                 step("2 to garden + intake"),
                 flapClose(shooterSS),
                 new ParallelCommandGroup(
-                        pathLeg("yellow", toGarden, new PathCommand(follower, toGarden, AUTO_PATH_TIMEOUT_S)),
+                        new SequentialCommandGroup(
+                                pathLeg("yellow", toGarden, new PathCommand(follower, toGarden, AUTO_PATH_TIMEOUT_S)),
+                                nudgeLeg(new NudgeCommand(follower, toGarden, () -> gardenIntake.wasFull()))   // stuck pollen
+                        ),
                         gardenIntake = new IntakeUntilFullCommand(robot, intakeSS, follower, AUTO_GARDEN_INTAKE_S)
                 ),
 
@@ -273,6 +277,23 @@ public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
                     p.distance(e), fwdErr(p, e), leftErr(p, e), headingDiffDeg(e.heading(), p.heading()),
                     speed(), Math.toDegrees(follower.twist().omega)));
             leg = name + "-end";
+        }));
+    }
+
+    /** The garden nudge (NudgeCommand), with START / END lines (the per-loop rows show the moves: tgt_x/y = hold pose). */
+    private LoggedCommand nudgeLeg(NudgeCommand cmd) {
+        return new LoggedCommand(cmd, () -> safe("nudge start", () -> {
+            leg = "nudge";
+            legTimer.reset();
+            Pose o = cmd.outPose();
+            log.event(String.format(Locale.US, "LEG nudge START at %.2f s: pose %s | out to (%.2f, %.2f) = %.1f in back, %d time(s),"
+                            + " wait %.2f s, step max %.2f s | beams %s",
+                    matchTimer.seconds(), poseText(), o.x(), o.y(), AUTO_NUDGE_BACK_IN, AUTO_NUDGE_TIMES,
+                    AUTO_NUDGE_WAIT_S, AUTO_NUDGE_STEP_MAX_S, beams()));
+        }), interrupted -> safe("nudge end", () -> {
+            log.event(String.format(Locale.US, "LEG nudge END after %.2f s (%s, %s): pose %s | beams %s",
+                    legTimer.seconds(), interrupted ? "INTERRUPTED" : "done", cmd.status(), poseText(), beams()));
+            leg = "nudge-end";
         }));
     }
 

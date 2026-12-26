@@ -31,10 +31,11 @@ public class GlobalsAuto {
 
     // ==================== RED UP 2 TIP PARK V3, no flower (sankalp_red_up_2_tip_park_v3) ====================
     // SHOOT POSE 1 = START (40.75, 8.75, 270): preloads -> red UP hive, 43.7 in (same start as SUJAL above)
-    public static double RED_UP_V3_TURRET_SHOOT1 = 0.42;   // 157.1 deg, COMPUTED (formula gave 0.341 where 0.34 was measured) - check
+    public static double RED_UP_V3_TURRET_SHOOT1 = 0.42;   // 162.0 deg (set on the field; computed was 0.398 = 157.1 deg)
     public static double RED_UP_V3_SHOOTER_VEL_SHOOT_POSE_1 = 2000;   // ticks/s, START VALUE (= RED_UP pose 1, 2000) - tune
-    // SHOOT POSE 2 = SHOOT (29.07, 128.28, 90): garden pollen -> red DOWN hive, 48.5 in (turret pivot)
-    public static double RED_UP_V3_TURRET_SHOOT2 = 0.661;   // 216.2 deg, COMPUTED (formula gave 0.649 where 0.66 was measured) - check
+    // SHOOT POSE 2 = SHOOT (28, 126, 90) since "coordinate push": garden pollen -> red DOWN hive, 47.4 in (turret pivot)
+    // 0.661 was COMPUTED for the OLD pose (29.07, 128.28) = 216.2 deg. For (28, 126) the same formula gives 0.673 (218.9 deg).
+    public static double RED_UP_V3_TURRET_SHOOT2 = 0.661;   // CHECK on the field: 0.673 if it shoots to the side
     public static double RED_UP_V3_SHOOTER_VEL_SHOOT_POSE_2 = 1950;   // ticks/s, START VALUE (= RED_UP pose 2, 52.4 in, 2000) - tune
     // Measure both in TeleOp 4 TEST MODE with the robot on each pose, WITHOUT the shoot pose buttons
     // (those reset to the V2 poses and change the RED_UP_* numbers), then type the numbers in here.
@@ -108,6 +109,11 @@ public static double AUTO_SHOOT_EXTRA_S = 2;      // shot: after all 4 beams are
     public static double AUTO_SETTLE_POS_IN = 1.0;       // ... and within this distance of the target (in)
     public static double AUTO_SETTLE_HEADING_DEG = 2.0;  // ... and within this heading of the target (deg)
     public static double AUTO_SETTLE_MAX_S = 0.7;        // ... or after this long anyway
+    public static int AUTO_NUDGE_TIMES = 1;              // NudgeCommand (garden, after the yellow path): back out + in again this
+                                                         // many times to pull stuck pollen in. 0 = no nudge. Skipped when full.
+    public static double AUTO_NUDGE_BACK_IN = 3.0;       // ... how far it backs out (in), the way it drove in. Keep it small: 2-4
+    public static double AUTO_NUDGE_WAIT_S = 0.4;        // ... wait this long after arriving first (pollen often goes in by itself)
+    public static double AUTO_NUDGE_STEP_MAX_S = 0.4;    // ... each move (out / in) at most this long
 
     // old (not used by the red up auto)
     public static double AUTO_TURRET_PRELOAD = 0.5;
