@@ -166,7 +166,7 @@ public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
                                 pathLeg("blue", blue, new PathCommand(follower, blue, AUTO_PATH_TIMEOUT_S)),
                                 settleLeg("settle-mid", blue.endPose()),                     // STOP at MID before turning
                                 turnLeg(new TurnCommand(follower, sankalp_red_up_2_tip_park_v3.MID_TURNED,   // no driving, only turning
-                                        AUTO_TURN_TOLERANCE_DEG, AUTO_TURN_TIMEOUT_S)),
+                                        AUTO_TURN_TOLERANCE_DEG, AUTO_TURN_TIMEOUT_S, TurnCommand.Direction.CW)),
                                 pathLeg("green", green, new PathCommand(follower, green, AUTO_LONG_PATH_TIMEOUT_S)),
                                 settleLeg("settle-shoot", green.endPose())                   // stopped at 90 deg before shooting
                         ),
