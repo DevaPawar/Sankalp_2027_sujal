@@ -30,7 +30,7 @@ public class sankalp_red_up_2_tip_flower_park_v4 {
     public static final Pose GARDEN         = DEG.of( 5.75,   8.75, 270);
     public static final Pose MID            = DEG.of(23.00,  63.57, 270);   // end of gardenToShoot, the robot stops here
     public static final Pose SHOOT          = DEG.of(28.00, 127.00,  90);   // shoot pose 2 = also shoot pose 3 (after the flower)
-    public static final Pose FLOWER         = DEG.of(45.75, 127.75,  90);   // flower pickup (front into the flower)
+    public static final Pose FLOWER         = DEG.of(46.25, 127.75,  90);   // flower pickup (front into the flower)
                                                                       // 1 in LEFT of the other autos' 46.75 (centred, 2026-12-26)
     public static final Pose PARK           = DEG.of( 8.00, 120.00,  90);
 
