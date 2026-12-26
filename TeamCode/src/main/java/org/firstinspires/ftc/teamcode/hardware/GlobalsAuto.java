@@ -99,8 +99,9 @@ public static double AUTO_SHOOT_EXTRA_S = 2;      // shot: after all 4 beams are
     public static double AUTO_LONG_PATH_TIMEOUT_S = 10.0; // long paths (garden -> shoot, ~125 in + turn)
     public static double AUTO_TURN_TOLERANCE_DEG = 3.0;  // TurnCommand (turn on the spot) is done within this many deg
     public static double AUTO_TURN_TIMEOUT_S = 2.5;      // ... or after this long (raise it if the 180 turn is cut short)
-    public static double AUTO_TURN_MAX_DPS = 300.0;      // TurnCommand: the heading target moves at most this fast (deg/s).
-                                                         // Lower = gentler, no overshoot; higher = faster turn. 250-400 is sane.
+    public static double AUTO_TURN_MAX_DPS = 500.0;      // TurnCommand: the heading target moves at most this fast (deg/s).
+                                                         // Logs 2026-12-26: 300 -> turn 1.18 s, 500 -> 1.03 s, no overshoot in both.
+                                                         // Lower = gentler; higher = faster (the robot can't go much above ~550).
     public static double AUTO_TURN_ACCEL_DPS2 = 1200.0;  // ... and speeds up / slows down at most this hard (deg/s^2)
     public static double AUTO_SETTLE_SPEED_IPS = 3.0;    // SettleCommand: robot counts as stopped below this speed (in/s)
     public static double AUTO_SETTLE_TURN_DPS = 10.0;    // ... and below this turn rate (deg/s)

@@ -16,8 +16,11 @@ import com.qualcomm.robotcore.util.ElapsedTime;
  *                                               turning), or after 2 s
  *
  * The follower holds the target pose's x, y the whole time, so the robot stays on that point.
- * Direction = the shorter way from where the robot faces at the start. For a 180 deg turn give 89.9 / 90.1
- * style headings to pick the direction.
+ * Direction: pass Direction.CW / CCW to force it (2026-12-26: needed for a 180 deg turn - after the settle the
+ * robot faces EXACTLY 270, so "the shorter way" to 89.9 flipped between CW and CCW from run to run, the logs
+ * show both). A forced direction is only used when the turn is bigger than 90 deg; a small one always goes the
+ * short way (so a robot that is already 1 deg past the target does not spin all the way round).
+ * Without a direction (4 arguments) = the shorter way.
  *
  * SPEED-LIMITED (2026-12-26): the heading it holds does NOT jump to the target. It moves there at most
  * AUTO_TURN_MAX_DPS, speeding up / slowing down at AUTO_TURN_ACCEL_DPS2 (GlobalsAuto, Dashboard).
@@ -29,12 +32,15 @@ import com.qualcomm.robotcore.util.ElapsedTime;
  */
 public class TurnCommand extends CommandBase {
 
+    public enum Direction { SHORTEST, CW, CCW }
+
     private static final double STOPPED_TURN_DEG_S = 10.0;   // "nearly stopped turning"
 
     private final Follower follower;
     private final Pose target;
     private final double toleranceRad;
     private final double timeoutSeconds;
+    private final Direction forced;
     private final ElapsedTime timer = new ElapsedTime();
     private final ElapsedTime loopTimer = new ElapsedTime();
 
@@ -44,6 +50,11 @@ public class TurnCommand extends CommandBase {
     private double direction;   // +1 CCW, -1 CW
 
     public TurnCommand(Follower follower, Pose target, double toleranceDeg, double timeoutSeconds) {
+        this(follower, target, toleranceDeg, timeoutSeconds, Direction.SHORTEST);
+    }
+
+    public TurnCommand(Follower follower, Pose target, double toleranceDeg, double timeoutSeconds, Direction direction) {
+        this.forced = direction;
         this.follower = follower;
         this.target = target;
         this.toleranceRad = Math.toRadians(toleranceDeg);
@@ -55,7 +66,11 @@ public class TurnCommand extends CommandBase {
         timer.reset();
         loopTimer.reset();
         setpoint = follower.pose().heading();
-        double turn = Angle.normalizeSigned(target.heading() - setpoint);   // the shorter way
+        double turn = Angle.normalizeSigned(target.heading() - setpoint);   // the shorter way, -180..180
+        if (Math.abs(turn) > Math.PI / 2) {                                  // big turn: forced direction
+            if (forced == Direction.CW && turn > 0) turn -= 2 * Math.PI;
+            if (forced == Direction.CCW && turn < 0) turn += 2 * Math.PI;
+        }
         goal = setpoint + turn;
         direction = Math.signum(turn);
         rate = 0.0;

@@ -136,7 +136,7 @@ public class sankalp_red_up_2_tip_park_autoV3 extends LinearOpMode {
                                 new PathCommand(follower, sankalp_red_up_2_tip_park_v3.gardenToShoot(), AUTO_PATH_TIMEOUT_S),
                                 new SettleCommand(follower, sankalp_red_up_2_tip_park_v3.MID),              // STOP at MID before turning
                                 new TurnCommand(follower, sankalp_red_up_2_tip_park_v3.MID_TURNED,           // no driving, only turning
-                                        AUTO_TURN_TOLERANCE_DEG, AUTO_TURN_TIMEOUT_S),                       // (speed-limited turn)
+                                        AUTO_TURN_TOLERANCE_DEG, AUTO_TURN_TIMEOUT_S, TurnCommand.Direction.CW),                       // (speed-limited turn)
                                 new PathCommand(follower, sankalp_red_up_2_tip_park_v3.gardenHeadingChange(), AUTO_LONG_PATH_TIMEOUT_S),
                                 new SettleCommand(follower, sankalp_red_up_2_tip_park_v3.SHOOT)             // stopped at 90 deg before shooting
                         ),
