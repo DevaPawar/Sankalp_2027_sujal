@@ -5,6 +5,8 @@ import org.firstinspires.ftc.teamcode.hardware.SafePose;
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.flapClose;
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.servo2Down;
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.servo2Up;
+import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.shootAll;
+import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.waitForSpeed;
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.speedThenShoot;
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.spinUp;
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.stopAll;
@@ -155,8 +157,9 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
                 //ToDo 1. PRELOADS at shoot pose 1 (= START) -> red UP hive
                 step("1 shoot preloads"),
                 spinUp(shooterSS),                                                   // flywheel ON
-                speedThenShoot(robot, intakeSS, shooterSS, AUTO_SPINUP_TIMEOUT_S),   // wait for speed (max 2 s), shoot,
-                                                                                     // +AUTO_SHOOT_EXTRA_S, flap CLOSE
+                waitForSpeed(shooterSS, AUTO_SPINUP_TIMEOUT_S),                      // wait for speed (max 2 s)
+                new WaitCommand((long) (RED_UP_V4_PRELOAD_DELAY_S * 1000)),          // at speed: wait this long more
+                shootAll(robot, intakeSS, shooterSS),                                // shoot, +AUTO_SHOOT_EXTRA_S, flap CLOSE
 
                 //ToDo 2. PRELOAD -> GARDEN, intake (flap CLOSED: garden pollen must not go straight into the shooter)
                 step("2 to garden + intake"),

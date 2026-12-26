@@ -58,6 +58,7 @@ public class GlobalsAuto {
     public static double RED_UP_V4_SERVO2_UP_WAIT_S = 0.3;        // flower deploy UP before shot 3, give the servo this long
     public static double RED_UP_V4_FLOWER_LATEST_S = 18.5;        // go to the flower only if shot 2 is done before this (s after START),
                                                                   // else straight to park
+    public static double RED_UP_V4_PRELOAD_DELAY_S = 0.5;         // preload shot: after the flywheel is at speed, wait this long, then shoot
     public static double RED_UP_V4_SHOT_WAIT_S = 0.5;             // before shot 2: robot stopped, wait this long, then shoot
     public static double RED_UP_V4_FLOWER_SHOT_WAIT_S = 1.0;      // before shot 3 (flower): after the intake + straightening + deploy UP,
                                                                   // wait this long, then shoot (the shot itself feeds SLOW until the beams
