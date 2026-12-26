@@ -41,16 +41,23 @@ public class GlobalsAuto {
     // (those reset to the V2 poses and change the RED_UP_* numbers), then type the numbers in here.
 
     // ==================== RED UP 2 TIP FLOWER PARK V4 LOG (sankalp_red_up_2_tip_flower_park_v4) ====================
-    // = V3 + flower pickup + 3rd shot from the SAME shoot pose before parking. Started at the V3 numbers (2026-12-26).
+    // = V3 + flower pickup, SHOT 3 FROM THE FLOWER POSE (no driving back to SHOOT), park from the flower.
     public static double RED_UP_V4_TURRET_SHOOT1 = 0.42;          // START (40.75, 8.75, 270) -> red UP hive (= V3)
     public static double RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_1 = 2000;
     public static double RED_UP_V4_TURRET_SHOOT2 = 0.661;         // SHOOT (28, 127, 90) -> red DOWN hive, 48.2 in (= V3; computed 0.670)
     public static double RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_2 = 1950;
-    public static double RED_UP_V4_TURRET_SHOOT3 = 0.661;         // after the flower, same SHOOT pose -> red DOWN hive (computed 0.670)
-    public static double RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_3 = 1950;
-    public static double RED_UP_V4_FLOWER_INTAKE_S = 3.0;         // flower: after ARRIVING intake until all 4 beams, at most this long
-    public static double RED_UP_V4_FLOWER_LATEST_S = 18.5;        // go to the flower only if shot 2 is done before this (s after START),
-                                                                  // else straight to park (the flower trip needs ~7-10 s, park by 30)
+    // SHOT 3 = FLOWER (46.25, 125.75, 90) -> red DOWN hive (nearest), 38.4 in from the turret pivot. Turret angle 197.4 deg:
+    // COMPUTED (same formula as every other turret value here). Robot 3 deg twisted = 0.014 different -> the auto first
+    // straightens to 90 at the flower (settle). If it shoots to one side: right of the hive -> lower, left -> higher.
+    public static double RED_UP_V4_TURRET_FLOWER = 0.578;
+    public static double RED_UP_V4_SHOOTER_VEL_FLOWER = 1950;     // ticks/s, START VALUE (closer than shot 1 / 2: 38 in) - tune
+    public static double RED_UP_V4_TO_FLOWER_TIMEOUT_S = 2.5;     // shoot -> flower path is cut off after this (it gets close in ~1.6 s;
+                                                                  // was AUTO_PATH_TIMEOUT_S 4 s and it ALWAYS ran into it, pushing)
+    public static double RED_UP_V4_FLOWER_INTAKE_S = 2.5;         // flower: after ARRIVING intake until all 4 beams, at most this long
+                                                                  // (logs: no new pollen came in later than ~2.5 s after arriving)
+    public static double RED_UP_V4_SERVO2_UP_WAIT_S = 0.3;        // flower deploy UP before shot 3, give the servo this long
+    public static double RED_UP_V4_FLOWER_LATEST_S = 19.0;        // go to the flower only if shot 2 is done before this (s after START),
+                                                                  // else straight to park. Flower trip incl. park: ~6.5 s, worst ~10.5 s
 
     // ==================== RED DOWN (full tip flower intake + park, half tip park) ====================
     // Start = shoot pose (28.75, 132.75, 90) = red up SHOOT POSE 2 -> shots use RED_UP_TURRET_SHOOT2 + RED_UP_SHOOTER_VEL_SHOOT_POSE_2
@@ -108,6 +115,9 @@ public class GlobalsAuto {
                                                          // all end 0.25-0.75 s after the flap opens; 0.5 keeps it open ~1.6 s. Saves 1.5 s / shot.
                                                          // Raise it again if a pollen stays inside after a shot.
     public static double AUTO_SPINUP_TIMEOUT_S = 2.0;    // wait for flywheel speed, shoot anyway after this long
+    public static double AUTO_SHOOTER_READY_TOL = 40;    // autos: flywheel counts as "at speed" within this (ticks/s). TeleOp keeps
+                                                         // SHOOTER_READY_TOL 15. V4 logs: the hub PID holds 1950 at ~1980, never within
+                                                         // 15 -> shots 2 / 3 waited the whole 2 s spin-up timeout and shot at 1980 anyway.
     public static double AUTO_GARDEN_INTAKE_S = 4.0;     // garden: after ARRIVING keep intaking until all 4 beams, at most this long
     public static double AUTO_FLOWER_INTAKE_S = 4.0;     // flower: after ARRIVING keep intaking until all 4 beams, at most this long
     public static double AUTO_SERVO2_UP_AT = 0.5;        // flower -> shoot: servo2 CLOSE (up) at this path fraction

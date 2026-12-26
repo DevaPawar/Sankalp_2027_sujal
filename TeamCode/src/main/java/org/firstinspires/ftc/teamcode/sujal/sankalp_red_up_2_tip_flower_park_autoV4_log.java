@@ -16,9 +16,8 @@ import com.arcrobotics.ftclib.command.CommandScheduler;
 import com.arcrobotics.ftclib.command.ConditionalCommand;
 import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.ParallelCommandGroup;
-import com.arcrobotics.ftclib.command.ParallelRaceGroup;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
-import com.arcrobotics.ftclib.command.WaitUntilCommand;
+import com.arcrobotics.ftclib.command.WaitCommand;
 import com.pedropathing.algorithm.Foresight;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
@@ -31,7 +30,6 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.autopaths.redpaths.sankalp_red_up_2_tip_flower_park_v4;
-import org.firstinspires.ftc.teamcode.commands.AtPathFraction;
 import org.firstinspires.ftc.teamcode.commands.IntakeUntilFullCommand;
 import org.firstinspires.ftc.teamcode.commands.NudgeCommand;
 import org.firstinspires.ftc.teamcode.commands.PathCommand;
@@ -49,11 +47,11 @@ import org.firstinspires.ftc.teamcode.util.PoseStore;
 import java.util.Locale;
 
 /*
- * RED UP - 2 tip + FLOWER + park, V4 LOG (sujal). Copy of the V3 LOG auto (2026-12-26) with the flower added:
+ * RED UP - 2 tip + FLOWER + park, V4 LOG (sujal). V3 LOG auto (2026-12-26) with the flower added:
  *   1 preload shot at START -> 2 garden + intake + nudge -> 3 blue, stop at MID, turn CW, green, stop at SHOOT
- *   -> 4 shot 2 -> 5 SHOOT -> FLOWER (flower deploy DOWN = servo2 OPEN, intake) -> 6 FLOWER -> SHOOT (servo2 UP at
- *   AUTO_SERVO2_UP_AT of the path, stop at SHOOT) -> 7 shot 3 -> 8 park.
- *   Steps 5-7 only if shot 2 is done before RED_UP_V4_FLOWER_LATEST_S (else straight to park, logged).
+ *   -> 4 shot 2 -> 5 SHOOT -> FLOWER (flower deploy DOWN = servo2 OPEN, intake) -> 6 SHOT 3 FROM THE FLOWER (straighten
+ *   to 90, deploy UP, turret RED_UP_V4_TURRET_FLOWER) -> 7 park from the flower.
+ *   Steps 5-6 only if shot 2 is done before RED_UP_V4_FLOWER_LATEST_S (else straight from SHOOT to park, logged).
  * Paths: autopaths/redpaths/sankalp_red_up_2_tip_flower_park_v4. Numbers: GlobalsAuto RED_UP_V4_* + AUTO_*.
  *
  * RUN LOG -> Control Hub /sdcard/FIRST/robotlogs/red_up_2_tip_flower_v4_<date_time>.csv  (sujal/RobotLogger, own thread)
@@ -61,7 +59,7 @@ import java.util.Locale;
  *   RUN, EVERY loop (not the STOP loop: the hubs read junk then): pose, speed, follower target + error, Foresight,
  *         drive powers, raw pods + navX, beams, intake / feeder, flap, servo2, turret, shooter.
  *   E lines: every change + each leg START / END (yellow, nudge, blue, settle-mid, turn, green, settle-shoot,
- *         to-flower, from-flower, settle-shoot3, park), intake results, the flower skip decision.
+ *         to-flower, settle-flower, park), intake results, the flower skip decision.
  */
 @Autonomous(name = "Red Up 2 Tip Flower Park V4 LOG", group = "Red", preselectTeleOp = "Simple TeleOp 1 (Cycles, hub PIDF)")
 public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
@@ -126,8 +124,8 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
             }
 
             telemetry.addLine("RED UP 2 TIP FLOWER PARK V4 LOG - robot at START (40.75, 8.75) facing DOWN (270)");
-            telemetry.addData("Turret shoot 1 / 2 / 3", "%.3f / %.3f / %.3f", RED_UP_V4_TURRET_SHOOT1, RED_UP_V4_TURRET_SHOOT2, RED_UP_V4_TURRET_SHOOT3);
-            telemetry.addData("Shooter 1 / 2 / 3", "%.0f / %.0f / %.0f ticks/s", RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_1, RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_2, RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_3);
+            telemetry.addData("Turret shoot 1 / 2 / flower", "%.3f / %.3f / %.3f", RED_UP_V4_TURRET_SHOOT1, RED_UP_V4_TURRET_SHOOT2, RED_UP_V4_TURRET_FLOWER);
+            telemetry.addData("Shooter 1 / 2 / flower", "%.0f / %.0f / %.0f ticks/s", RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_1, RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_2, RED_UP_V4_SHOOTER_VEL_FLOWER);
             telemetry.addData("Beams b1-b4", beams() + "   (4 preloads -> 1111)");
             telemetry.addData("Pose", poseText());
             telemetry.addData("Log", log.status());
@@ -149,7 +147,8 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
         Path green = sankalp_red_up_2_tip_flower_park_v4.gardenHeadingChange();
         Path toGarden = sankalp_red_up_2_tip_flower_park_v4.preloadToGarden();
         Path toFlower = sankalp_red_up_2_tip_flower_park_v4.shootToFlower();
-        Path fromFlower = sankalp_red_up_2_tip_flower_park_v4.flowerToShoot();
+        Path flowerToPark = sankalp_red_up_2_tip_flower_park_v4.flowerToPark();
+        Pose flowerPose = sankalp_red_up_2_tip_flower_park_v4.FLOWER;
         Path toPark = sankalp_red_up_2_tip_flower_park_v4.shootToPark();
 
         SequentialCommandGroup auto = new SequentialCommandGroup(
@@ -188,8 +187,8 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
                 step("4 shoot garden pollen"),
                 speedThenShoot(robot, intakeSS, shooterSS, AUTO_SPINUP_TIMEOUT_S),
 
-                //ToDo 4. FLOWER: SHOOT -> FLOWER (deploy DOWN + intake) -> SHOOT (deploy UP halfway), shot 3 -> red DOWN hive
-                //        only if there is time left (RED_UP_V4_FLOWER_LATEST_S), else straight to park
+                //ToDo 4. FLOWER: SHOOT -> FLOWER (deploy DOWN + intake), SHOT 3 FROM THE FLOWER (no driving back), PARK from there.
+                //        Only if there is time left (RED_UP_V4_FLOWER_LATEST_S), else straight from SHOOT to park.
                 new ConditionalCommand(
                         new SequentialCommandGroup(
                                 step("5 to flower + intake", () -> safe("flower go", () -> log.event(String.format(Locale.US,
@@ -197,41 +196,43 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
                                         RED_UP_V4_FLOWER_LATEST_S)))),
                                 flapClose(shooterSS),                                        // flower pollen must not go straight in
                                 servo2Down(shooterSS),                                       // flower deploy DOWN (servo2 OPEN)
+                                shooterSS.velocityCommand(RED_UP_V4_SHOOTER_VEL_FLOWER),     // flywheel to the shot 3 speed while driving
                                 new ParallelCommandGroup(
-                                        pathLeg("to-flower", toFlower, new PathCommand(follower, toFlower, AUTO_PATH_TIMEOUT_S)),
+                                        pathLeg("to-flower", toFlower, new PathCommand(follower, toFlower, RED_UP_V4_TO_FLOWER_TIMEOUT_S)),
                                         // intake + feeder ON, stops when all 4 beams are broken, else RED_UP_V4_FLOWER_INTAKE_S after ARRIVING
                                         flowerIntake = new IntakeUntilFullCommand(robot, intakeSS, follower, RED_UP_V4_FLOWER_INTAKE_S)
                                 ),
 
-                                step("6 flower to shoot", () -> safe("intake", () -> logIntake("INTAKE flower", flowerIntake))),
+                                //ToDo 5. SHOT 3 at the FLOWER: straighten to 90 on the flower pose (pushing twists the robot ~3 deg),
+                                //        deploy UP, turret to RED_UP_V4_TURRET_FLOWER - all at the same time - then shoot -> red DOWN hive
+                                step("6 shoot from flower", () -> safe("intake", () -> logIntake("INTAKE flower", flowerIntake))),
                                 new ParallelCommandGroup(
+                                        settleLeg("settle-flower", flowerPose),
                                         new SequentialCommandGroup(
-                                                pathLeg("from-flower", fromFlower, new PathCommand(follower, fromFlower, AUTO_PATH_TIMEOUT_S)),
-                                                settleLeg("settle-shoot3", fromFlower.endPose())     // stopped at 90 deg before shooting
-                                        ),
-                                        new SequentialCommandGroup(
-                                                new ParallelRaceGroup(                                   // whichever comes first:
-                                                        new AtPathFraction(follower, AUTO_SERVO2_UP_AT), //   path AUTO_SERVO2_UP_AT done
-                                                        new WaitUntilCommand(() -> !follower.following())), // path over (timeout)
-                                                servo2Up(shooterSS)                                      // flower deploy UP
-                                        ),
-                                        turret(robot, RED_UP_V4_TURRET_SHOOT3),
-                                        shooterSS.velocityCommand(RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_3)
+                                                servo2Up(shooterSS),                                     // flower deploy UP
+                                                new WaitCommand((long) (RED_UP_V4_SERVO2_UP_WAIT_S * 1000))),
+                                        turret(robot, RED_UP_V4_TURRET_FLOWER)
                                 ),
-                                step("7 shoot flower pollen"),
-                                speedThenShoot(robot, intakeSS, shooterSS, AUTO_SPINUP_TIMEOUT_S)
-                        ),
-                        step("5-7 flower SKIPPED", () -> safe("flower skip", () -> log.event(String.format(Locale.US,
-                                "FLOWER SKIPPED: shot 2 done at %.2f s, later than RED_UP_V4_FLOWER_LATEST_S %.1f s -> park",
-                                matchTimer.seconds(), RED_UP_V4_FLOWER_LATEST_S)))),
-                        () -> matchTimer.seconds() <= RED_UP_V4_FLOWER_LATEST_S
-                ),
+                                speedThenShoot(robot, intakeSS, shooterSS, AUTO_SPINUP_TIMEOUT_S),
 
-                //ToDo 5. PARK, everything off
-                step("8 park"),
-                new ParallelCommandGroup(
-                        pathLeg("park", toPark, new PathCommand(follower, toPark, AUTO_PATH_TIMEOUT_S)),
-                        stopAll(intakeSS, shooterSS)
+                                //ToDo 6. PARK from the flower (backs straight down off it first), everything off
+                                step("7 park"),
+                                new ParallelCommandGroup(
+                                        pathLeg("park", flowerToPark, new PathCommand(follower, flowerToPark, AUTO_PATH_TIMEOUT_S)),
+                                        stopAll(intakeSS, shooterSS)
+                                )
+                        ),
+                        new SequentialCommandGroup(
+                                step("5-6 flower SKIPPED", () -> safe("flower skip", () -> log.event(String.format(Locale.US,
+                                        "FLOWER SKIPPED: shot 2 done at %.2f s, later than RED_UP_V4_FLOWER_LATEST_S %.1f s -> park",
+                                        matchTimer.seconds(), RED_UP_V4_FLOWER_LATEST_S)))),
+                                step("7 park"),
+                                new ParallelCommandGroup(
+                                        pathLeg("park", toPark, new PathCommand(follower, toPark, AUTO_PATH_TIMEOUT_S)),
+                                        stopAll(intakeSS, shooterSS)
+                                )
+                        ),
+                        () -> matchTimer.seconds() <= RED_UP_V4_FLOWER_LATEST_S
                 ),
                 step("DONE")
         );
@@ -242,14 +243,15 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
         Pose s = sankalp_red_up_2_tip_flower_park_v4.START;
         log.event(String.format(Locale.US, "START pose %s, expected (%.2f, %.2f, %.1f): off by %.2f in, %.1f deg",
                 poseText(), s.x(), s.y(), Math.toDegrees(s.heading()), p0.distance(s), headingDiffDeg(s.heading(), p0.heading())));
-        log.event(String.format(Locale.US, "used: turret 1 / 2 / 3 %.3f / %.3f / %.3f, shooter 1 / 2 / 3 %.0f / %.0f / %.0f,"
-                        + " spin-up timeout %.1f s, path timeout %.1f / long %.1f s, garden intake %.1f s, flower intake %.1f s,"
-                        + " flower only before %.1f s, servo2 up at %.2f, turn tolerance %.1f deg / timeout %.1f s",
-                RED_UP_V4_TURRET_SHOOT1, RED_UP_V4_TURRET_SHOOT2, RED_UP_V4_TURRET_SHOOT3,
-                RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_1, RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_2, RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_3,
-                AUTO_SPINUP_TIMEOUT_S, AUTO_PATH_TIMEOUT_S, AUTO_LONG_PATH_TIMEOUT_S, AUTO_GARDEN_INTAKE_S,
-                RED_UP_V4_FLOWER_INTAKE_S, RED_UP_V4_FLOWER_LATEST_S, AUTO_SERVO2_UP_AT,
-                AUTO_TURN_TOLERANCE_DEG, AUTO_TURN_TIMEOUT_S));
+        log.event(String.format(Locale.US, "used: turret 1 / 2 / flower %.3f / %.3f / %.3f, shooter 1 / 2 / flower %.0f / %.0f / %.0f,"
+                        + " spin-up timeout %.1f s (ready within %.0f), path timeout %.1f / long %.1f / to flower %.1f s,"
+                        + " garden intake %.1f s, flower intake %.1f s, flower only before %.1f s, servo2 up wait %.2f s,"
+                        + " turn tolerance %.1f deg / timeout %.1f s, shoot extra %.2f s",
+                RED_UP_V4_TURRET_SHOOT1, RED_UP_V4_TURRET_SHOOT2, RED_UP_V4_TURRET_FLOWER,
+                RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_1, RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_2, RED_UP_V4_SHOOTER_VEL_FLOWER,
+                AUTO_SPINUP_TIMEOUT_S, AUTO_SHOOTER_READY_TOL, AUTO_PATH_TIMEOUT_S, AUTO_LONG_PATH_TIMEOUT_S,
+                RED_UP_V4_TO_FLOWER_TIMEOUT_S, AUTO_GARDEN_INTAKE_S, RED_UP_V4_FLOWER_INTAKE_S, RED_UP_V4_FLOWER_LATEST_S,
+                RED_UP_V4_SERVO2_UP_WAIT_S, AUTO_TURN_TOLERANCE_DEG, AUTO_TURN_TIMEOUT_S, AUTO_SHOOT_EXTRA_S));
         CommandScheduler.getInstance().schedule(auto);
 
         // ==================== RUN LOOP ====================
@@ -454,14 +456,15 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
 
         log.comment("Red Up 2 Tip Flower Park V4 LOG - alliance RED, paths autopaths/redpaths/sankalp_red_up_2_tip_flower_park_v4");
         log.comment("legs: yellow start -> garden (hold 270) | blue garden -> MID (hold 270) | turn on the spot at MID to "
-                + sankalp_red_up_2_tip_flower_park_v4.MID_TURN_HEADING_DEG + " | green MID -> shoot (line, hold 90) | to-flower shoot -> flower (hold 90) | from-flower flower -> shoot (hold 90)"
-                + " | park shoot -> park (hold 90)");
+                + sankalp_red_up_2_tip_flower_park_v4.MID_TURN_HEADING_DEG + " | green MID -> shoot (line, hold 90) | to-flower shoot -> flower (hold 90), shot 3 at the flower"
+                + " | park flower -> park (hold 90; shoot -> park if the flower is skipped)");
         log.comment("poses: " + p("START", sankalp_red_up_2_tip_flower_park_v4.START) + p("GARDEN", sankalp_red_up_2_tip_flower_park_v4.GARDEN)
                 + p("MID", sankalp_red_up_2_tip_flower_park_v4.MID) + p("MID_TURNED", sankalp_red_up_2_tip_flower_park_v4.MID_TURNED)
                 + p("SHOOT", sankalp_red_up_2_tip_flower_park_v4.SHOOT) + p("FLOWER", sankalp_red_up_2_tip_flower_park_v4.FLOWER)
                 + p("PARK", sankalp_red_up_2_tip_flower_park_v4.PARK)
                 + p("GARDEN_CONTROL", sankalp_red_up_2_tip_flower_park_v4.GARDEN_CONTROL) + p("MID_CONTROL", sankalp_red_up_2_tip_flower_park_v4.MID_CONTROL)
-                + p("FLOWER_CONTROL", sankalp_red_up_2_tip_flower_park_v4.FLOWER_CONTROL));
+                + p("FLOWER_CONTROL", sankalp_red_up_2_tip_flower_park_v4.FLOWER_CONTROL)
+                + p("FLOWER_PARK_CONTROL", sankalp_red_up_2_tip_flower_park_v4.FLOWER_PARK_CONTROL));
         log.comment("units: ms since INIT, t_s since START, leg_t since the leg started, in / deg, vx forward + vy left in/s"
                 + " (robot frame), turn deg/s CCW+, tgt = point Pedro drives to (FOLLOW: closest path point, HOLD: hold pose),"
                 + " err = target - robot (err_fwd / err_left in robot frame; err_left < 0 = target is to the RIGHT),"

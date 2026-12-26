@@ -6,18 +6,17 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
 /*
- * RED UP V4 = V3 (preload shot, garden + nudge, MID turn, shot) + FLOWER pickup and a 3rd shot, then park.
- * Copy of sankalp_red_up_2_tip_park_v3 (2026-12-26, SHOOT 28, 127 / PARK 8, 120) - change V4 here, V3 there.
+ * RED UP V4 = V3 (preload shot, garden + nudge, MID turn, shot 2 at SHOOT) + FLOWER pickup, shot 3 FROM THE FLOWER,
+ * park from the flower. Copy of sankalp_red_up_2_tip_park_v3 (2026-12-26) - change V4 here, V3 there.
  *
- * Order: preloadToGarden -> gardenToShoot -> (turn at MID) -> gardenHeadingChange -> shootToFlower -> flowerToShoot
- *        -> shootToPark.  Start the follower at START.
+ * Order: preloadToGarden -> gardenToShoot -> (turn at MID) -> gardenHeadingChange -> shootToFlower -> (shot 3 here)
+ *        -> flowerToPark.  If the auto has no time for the flower: shootToPark instead.  Start the follower at START.
  *
- * FLOWER (45.75, 127.75, 90) + FLOWER_CONTROL (45.75, 110.75): every other flower auto here uses x 46.75
- * (red down full tip, blue down full tip, red/blue up 2 tip V2); V4 is 1 in further LEFT so the robot is centred. The control point straight BELOW the flower
- * makes the robot drive the last part straight UP, front (intake) first into the flower, holding 90.
- * shootToFlower dips to y ~119 between SHOOT and FLOWER (nothing there: hive top is y 91.4). Robot top edge at
- * FLOWER = 136.6 (top wall 141.5). flowerToShoot uses the same control point back, so it arrives at SHOOT
- * moving up-left, holding 90.
+ * FLOWER: V4 LOGs 2026-12-26 (4 runs): the robot is STOPPED BY THE FLOWER at y 125.4-126.0, so a FLOWER y of 127.75
+ * could never be reached - the path pushed (forward power ~0.8, heading twisted to 86-87) until its 4 s timeout.
+ * Now y 125.75 = where the robot touches the flower (still a light push). x 46.25 = your "updated floser poses".
+ * FLOWER_CONTROL straight below the flower (same x) = the last part drives straight UP, intake first into the flower.
+ * flowerToPark first backs straight DOWN off the flower (control point below), then goes left to PARK, holding 90.
  *
  * Heading in degrees, 0 = +x, counter-clockwise positive.
  */
@@ -29,15 +28,15 @@ public class sankalp_red_up_2_tip_flower_park_v4 {
     public static final Pose START          = DEG.of(40.75,   8.75, 270);   // = shoot pose 1 (preloads -> red UP hive)
     public static final Pose GARDEN         = DEG.of( 5.75,   8.75, 270);
     public static final Pose MID            = DEG.of(23.00,  63.57, 270);   // end of gardenToShoot, the robot stops here
-    public static final Pose SHOOT          = DEG.of(28.00, 127.00,  90);   // shoot pose 2 = also shoot pose 3 (after the flower)
-    public static final Pose FLOWER         = DEG.of(46.25, 127.75,  90);   // flower pickup (front into the flower)
-                                                                      // 1 in LEFT of the other autos' 46.75 (centred, 2026-12-26)
+    public static final Pose SHOOT          = DEG.of(28.00, 127.00,  90);   // shoot pose 2 (garden pollen)
+    public static final Pose FLOWER         = DEG.of(46.25, 125.75,  90);   // flower pickup + SHOT 3 (front against the flower)
     public static final Pose PARK           = DEG.of( 8.00, 120.00,  90);
 
     // Bezier control points (heading not used)
     public static final Pose GARDEN_CONTROL = DEG.of(24.81,  40.51, 0);   // start  -> garden
     public static final Pose MID_CONTROL    = DEG.of(23.72,  40.48, 0);   // garden -> mid
-    public static final Pose FLOWER_CONTROL = DEG.of(45.75, 110.75, 0);   // shoot <-> flower (same x as FLOWER: last part straight up)
+    public static final Pose FLOWER_CONTROL = DEG.of(46.25, 110.75, 0);   // shoot -> flower (same x as FLOWER: last part straight up)
+    public static final Pose FLOWER_PARK_CONTROL = DEG.of(46.25, 116.00, 0); // flower -> park (backs straight down off the flower first)
 
     // Turn on the spot at MID: 270 -> 89.9 (the auto forces CLOCKWISE, TurnCommand.Direction.CW)
     public static final double MID_TURN_HEADING_DEG = 89.9;
@@ -66,12 +65,14 @@ public class sankalp_red_up_2_tip_flower_park_v4 {
         return Paths.curve(SHOOT, FLOWER_CONTROL, FLOWER).linear(SHOOT, FLOWER);
     }
 
-    // 5. flower -> shoot, holding 90                                               (NEW in V4)
-    public static Path flowerToShoot() {
-        return Paths.curve(FLOWER, FLOWER_CONTROL, SHOOT).linear(FLOWER, SHOOT);
+    //    (at FLOWER: intake, then SHOT 3 from here - no driving back to SHOOT)
+
+    // 5. flower -> park, holding 90: straight down off the flower, then left        (NEW in V4)
+    public static Path flowerToPark() {
+        return Paths.curve(FLOWER, FLOWER_PARK_CONTROL, PARK).linear(FLOWER, PARK);
     }
 
-    // 6. shoot -> park, holding 90 (strafes left)
+    // 5b. shoot -> park, holding 90 (strafes left) - only when the flower is SKIPPED (no time left)
     public static Path shootToPark() {
         return Paths.line(SHOOT, PARK).linear(SHOOT, PARK);
     }
