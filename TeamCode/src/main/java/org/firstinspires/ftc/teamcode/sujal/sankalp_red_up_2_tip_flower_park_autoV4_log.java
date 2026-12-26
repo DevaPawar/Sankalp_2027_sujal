@@ -185,6 +185,7 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
                         shooterSS.velocityCommand(RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_2)           // shooter speed for shoot pose 2
                 ),
                 step("4 shoot garden pollen"),
+                new WaitCommand((long) (RED_UP_V4_SHOT_WAIT_S * 1000)),            // stopped: wait, then shoot
                 speedThenShoot(robot, intakeSS, shooterSS, AUTO_SPINUP_TIMEOUT_S),
 
                 //ToDo 4. FLOWER: SHOOT -> FLOWER (deploy DOWN + intake), SHOT 3 FROM THE FLOWER (no driving back), PARK from there.
@@ -200,7 +201,7 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
                                 turret(robot, RED_UP_V4_TURRET_FLOWER),                      // turret to the shot 3 aim NOW (moves while
                                                                                              // driving to the flower + intaking, not after)
                                 new ParallelCommandGroup(
-                                        pathLeg("to-flower", toFlower, new PathCommand(follower, toFlower, RED_UP_V4_TO_FLOWER_TIMEOUT_S)),
+                                        pathLeg("to-flower", toFlower, new PathCommand(follower, toFlower, AUTO_PATH_TIMEOUT_S)),
                                         // intake + feeder ON, stops when all 4 beams are broken, else RED_UP_V4_FLOWER_INTAKE_S after ARRIVING
                                         flowerIntake = new IntakeUntilFullCommand(robot, intakeSS, follower, RED_UP_V4_FLOWER_INTAKE_S)
                                 ),
@@ -214,6 +215,7 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
                                                 servo2Up(shooterSS),                                     // flower deploy UP
                                                 new WaitCommand((long) (RED_UP_V4_SERVO2_UP_WAIT_S * 1000)))
                                 ),
+                                new WaitCommand((long) (RED_UP_V4_FLOWER_SHOT_WAIT_S * 1000)),   // flower pollen: wait, then shoot
                                 speedThenShoot(robot, intakeSS, shooterSS, AUTO_SPINUP_TIMEOUT_S),
 
                                 //ToDo 6. PARK from the flower (backs straight down off it first), everything off
@@ -245,14 +247,15 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
         log.event(String.format(Locale.US, "START pose %s, expected (%.2f, %.2f, %.1f): off by %.2f in, %.1f deg",
                 poseText(), s.x(), s.y(), Math.toDegrees(s.heading()), p0.distance(s), headingDiffDeg(s.heading(), p0.heading())));
         log.event(String.format(Locale.US, "used: turret 1 / 2 / flower %.3f / %.3f / %.3f, shooter 1 / 2 / flower %.0f / %.0f / %.0f,"
-                        + " spin-up timeout %.1f s (ready within %.0f), path timeout %.1f / long %.1f / to flower %.1f s,"
+                        + " spin-up timeout %.1f s, path timeout %.1f / long %.1f s,"
                         + " garden intake %.1f s, flower intake %.1f s, flower only before %.1f s, servo2 up wait %.2f s,"
-                        + " turn tolerance %.1f deg / timeout %.1f s, shoot extra %.2f s",
+                        + " wait before shot 2 / flower shot %.2f / %.2f s, turn tolerance %.1f deg / timeout %.1f s, shoot extra %.2f s",
                 RED_UP_V4_TURRET_SHOOT1, RED_UP_V4_TURRET_SHOOT2, RED_UP_V4_TURRET_FLOWER,
                 RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_1, RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_2, RED_UP_V4_SHOOTER_VEL_FLOWER,
-                AUTO_SPINUP_TIMEOUT_S, AUTO_SHOOTER_READY_TOL, AUTO_PATH_TIMEOUT_S, AUTO_LONG_PATH_TIMEOUT_S,
-                RED_UP_V4_TO_FLOWER_TIMEOUT_S, AUTO_GARDEN_INTAKE_S, RED_UP_V4_FLOWER_INTAKE_S, RED_UP_V4_FLOWER_LATEST_S,
-                RED_UP_V4_SERVO2_UP_WAIT_S, AUTO_TURN_TOLERANCE_DEG, AUTO_TURN_TIMEOUT_S, AUTO_SHOOT_EXTRA_S));
+                AUTO_SPINUP_TIMEOUT_S, AUTO_PATH_TIMEOUT_S, AUTO_LONG_PATH_TIMEOUT_S,
+                AUTO_GARDEN_INTAKE_S, RED_UP_V4_FLOWER_INTAKE_S, RED_UP_V4_FLOWER_LATEST_S,
+                RED_UP_V4_SERVO2_UP_WAIT_S, RED_UP_V4_SHOT_WAIT_S, RED_UP_V4_FLOWER_SHOT_WAIT_S,
+                AUTO_TURN_TOLERANCE_DEG, AUTO_TURN_TIMEOUT_S, AUTO_SHOOT_EXTRA_S));
         CommandScheduler.getInstance().schedule(auto);
 
         // ==================== RUN LOOP ====================

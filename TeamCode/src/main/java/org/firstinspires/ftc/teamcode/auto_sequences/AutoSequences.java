@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.auto_sequences;
 
-import static org.firstinspires.ftc.teamcode.hardware.GlobalsAuto.AUTO_SHOOTER_READY_TOL;
 import static org.firstinspires.ftc.teamcode.hardware.GlobalsAuto.AUTO_SHOOT_EXTRA_S;
 import static org.firstinspires.ftc.teamcode.hardware.GlobalsTeleOp.CLEAR_S;
 import static org.firstinspires.ftc.teamcode.hardware.GlobalsTeleOp.FEED_DELAY_S;
@@ -50,9 +49,9 @@ public class AutoSequences {
         return shooterSS.SHOOTERCommand(SHOOTER.ON);
     }
 
-    /** Wait until the flywheel is within AUTO_SHOOTER_READY_TOL of its target, at most timeoutS. */
+    /** Wait until the flywheel is within SHOOTER_READY_TOL of its target, at most timeoutS. */
     public static Command waitForSpeed(ShooterSubsystem shooterSS, double timeoutS) {
-        return new WaitForSensorCommand(() -> shooterSS.isReadyToShoot(AUTO_SHOOTER_READY_TOL), (long) (timeoutS * 1000));
+        return new WaitForSensorCommand(() -> shooterSS.isReadyToShoot(), (long) (timeoutS * 1000));
     }
 
     /** Both turret servos to a fixed position (same map as every TeleOp: 0.1 = left 90, 0.5 = back, 0.9 = right 90). */
