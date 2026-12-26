@@ -44,7 +44,7 @@ import java.util.Locale;
  *   ends at the end of the path (or after timeoutS = robot stuck), then the robot HOLDS that pose.
  *   4th argument = max speed for that path only (Pedro v3 built-in maxPathSpeed), e.g. 0.6 = 60 %.
  *
- * SHOOT POSE 1 = START (40.75, 8.75, 270) -> red UP hive.   SHOOT POSE 2 = SHOOT (22.06, 125.76, 90) -> red DOWN hive.
+ * SHOOT POSE 1 = START (40.75, 8.75, 270) -> red UP hive.   SHOOT POSE 2 = SHOOT (29.07, 128.28, 90) -> red DOWN hive.
  * Garden -> shoot: gardenToShoot (holds 270, stops at MID 23.0, 63.57) -> TURN ON THE SPOT to 90 -> gardenHeadingChange (holds 90).
  * Numbers: GlobalsAuto (RED_UP_V3_*, AUTO_*) + GlobalsTeleOp (beam timings, servo positions).
  * Find turret / shooter numbers in Simple TeleOp 4 TEST MODE.
