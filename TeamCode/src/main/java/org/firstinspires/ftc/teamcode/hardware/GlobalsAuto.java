@@ -102,8 +102,11 @@ public class GlobalsAuto {
     public static double CAM_SPINUP_TIMEOUT_S = 3.0;  // CAM autos: flywheel starts only after the tip -> max wait for speed
 
     // ==================== ALL AUTOS ====================
-public static double AUTO_SHOOT_EXTRA_S = 2;      // shot: after all 4 beams are clear, keep flap OPEN + feeding SLOW this long
-                                                         // (pushes a 4th pollen stuck between feeder and shooter), then OFF + flap CLOSE
+    public static double AUTO_SHOOT_EXTRA_S = 0.5;    // shot: after all 4 beams are clear (+ CLEAR_S), keep flap OPEN + feeding SLOW this
+                                                         // long (pushes a 4th pollen stuck between feeder and shooter), then OFF + flap CLOSE.
+                                                         // Was 2.0. V3 logs 2026-12-26: the flywheel speed dips (= pollen going through)
+                                                         // all end 0.25-0.75 s after the flap opens; 0.5 keeps it open ~1.6 s. Saves 1.5 s / shot.
+                                                         // Raise it again if a pollen stays inside after a shot.
     public static double AUTO_SPINUP_TIMEOUT_S = 2.0;    // wait for flywheel speed, shoot anyway after this long
     public static double AUTO_GARDEN_INTAKE_S = 4.0;     // garden: after ARRIVING keep intaking until all 4 beams, at most this long
     public static double AUTO_FLOWER_INTAKE_S = 4.0;     // flower: after ARRIVING keep intaking until all 4 beams, at most this long
