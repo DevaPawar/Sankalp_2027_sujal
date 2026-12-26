@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.auto.red;
 
+import org.firstinspires.ftc.teamcode.hardware.SafePose;
+
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.flapClose;
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.servo2Down;
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.servo2Up;
@@ -83,7 +85,7 @@ public class sankalp_red_up_2_tip_park_auto extends LinearOpMode {
         shooterSS.velocityOverride = RED_UP_SHOOTER_VEL_SHOOT_POSE_1;
 
         follower = Constants.create(hardwareMap);
-        follower.setPose(sankalp_red_up_2_tip_park.START);
+        SafePose.set(hardwareMap, follower, sankalp_red_up_2_tip_park.START);
         follower.update();
 
         CommandScheduler.getInstance().schedule(new SequentialCommandGroup(
@@ -107,6 +109,9 @@ public class sankalp_red_up_2_tip_park_auto extends LinearOpMode {
             cleanUp();
             return;
         }
+
+        // START pressed: set the start pose again, so a bump while waiting in INIT does not matter
+        SafePose.set(hardwareMap, follower, sankalp_red_up_2_tip_park.START);
 
         // ==================== RUN ====================
         matchTimer.reset();

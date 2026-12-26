@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
+import org.firstinspires.ftc.teamcode.hardware.SafePose;
+
 import static org.firstinspires.ftc.teamcode.hardware.GlobalsTeleOp.ALL_BROKEN_S;
 import static org.firstinspires.ftc.teamcode.hardware.GlobalsTeleOp.AUTO_NEXT_CYCLE;
 import static org.firstinspires.ftc.teamcode.hardware.GlobalsTeleOp.CLEAR_S;
@@ -188,7 +190,7 @@ public class SimpleTeleOp4 extends CommandOpMode {
         }
 
         follower = Constants.create(hardwareMap);
-        follower.setPose(startPoseText());   // final start pose is set again at START (alliance may change)
+        SafePose.set(hardwareMap, follower, startPoseText());   // final start pose is set again at START (alliance may change)
         follower.update();
 
         while (opModeInInit()) {
@@ -230,10 +232,10 @@ public class SimpleTeleOp4 extends CommandOpMode {
         // ---------------- START: the real field pose ----------------
         Pose auto = GlobalsTeleOp.USE_AUTO_END_POSE ? PoseStore.take() : null;
         if (auto != null) {
-            follower.setPose(auto);
+            SafePose.set(hardwareMap, follower, auto);
             lastReset = "auto end pose";
         } else {
-            follower.setPose(allianceStartPose());
+            SafePose.set(hardwareMap, follower, allianceStartPose());
             lastReset = "alliance start pose";
         }
         follower.update();
@@ -273,7 +275,7 @@ public class SimpleTeleOp4 extends CommandOpMode {
             y = corner1 ? GlobalsTeleOp.BLUE_CORNER1_Y : GlobalsTeleOp.BLUE_CORNER2_Y;
             h = corner1 ? GlobalsTeleOp.BLUE_CORNER1_H : GlobalsTeleOp.BLUE_CORNER2_H;
         }
-        follower.setPose(new Pose(x, y, Math.toRadians(h)));
+        SafePose.set(hardwareMap, follower, new Pose(x, y, Math.toRadians(h)));
         turretSS.poseWasReset();
         shootPose = 0;
         lastReset = String.format(java.util.Locale.US, "%s corner %d (%.1f, %.1f, %.0f)", red ? "RED" : "BLUE", corner1 ? 1 : 2, x, y, h);
@@ -337,7 +339,7 @@ public class SimpleTeleOp4 extends CommandOpMode {
             cornerReset(false);
         }
         if (currentGamepad2.b && !previousGamepad2.b) {
-            follower.setPose(allianceStartPose());
+            SafePose.set(hardwareMap, follower, allianceStartPose());
             turretSS.poseWasReset();
             lastReset = "alliance start pose";
             shootPose = 0;
@@ -552,7 +554,7 @@ public class SimpleTeleOp4 extends CommandOpMode {
     // =====================================================================================
 
     private void shootPoseReset(Pose pose, String name, int which) {
-        follower.setPose(pose);
+        SafePose.set(hardwareMap, follower, pose);
         turretSS.poseWasReset();
         lastReset = name;
         shootPose = which;
@@ -790,7 +792,7 @@ public class SimpleTeleOp4 extends CommandOpMode {
 
     public void resetYaw() {
         Pose p = follower.pose();
-        follower.setPose(new Pose(p.x(), p.y(), 0));
+        SafePose.set(hardwareMap, follower, new Pose(p.x(), p.y(), 0));
     }
 
     private static double deadzone(double value) {

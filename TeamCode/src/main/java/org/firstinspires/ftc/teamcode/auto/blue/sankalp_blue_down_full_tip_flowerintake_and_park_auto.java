@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.auto.blue;
 
+import org.firstinspires.ftc.teamcode.hardware.SafePose;
+
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.flapClose;
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.servo2Down;
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.servo2Up;
@@ -73,7 +75,7 @@ public class sankalp_blue_down_full_tip_flowerintake_and_park_auto extends Linea
         shooterSS.velocityOverride = BLUE_UP_SHOOTER_VEL_SHOOT_POSE_2;
 
         follower = Constants.create(hardwareMap);
-        follower.setPose(sankalp_blue_down_full_tip_flowerintake_and_park.START);
+        SafePose.set(hardwareMap, follower, sankalp_blue_down_full_tip_flowerintake_and_park.START);
         follower.update();
 
         // init positions (shooter OFF, flap + servo2 CLOSED, hood HOOD_POS ...), then turret at the shoot pose
@@ -99,6 +101,9 @@ public class sankalp_blue_down_full_tip_flowerintake_and_park_auto extends Linea
             stopEverything();
             return;
         }
+
+        // START pressed: set the start pose again, so a bump while waiting in INIT does not matter
+        SafePose.set(hardwareMap, follower, sankalp_blue_down_full_tip_flowerintake_and_park.START);
 
         // ==================== THE AUTO ====================
         shooterSS.velocityOverride = BLUE_UP_SHOOTER_VEL_SHOOT_POSE_2;   // pick up a Dashboard change made during INIT

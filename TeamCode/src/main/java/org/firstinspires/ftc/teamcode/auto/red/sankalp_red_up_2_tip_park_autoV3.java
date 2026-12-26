@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.auto.red;
 
+import org.firstinspires.ftc.teamcode.hardware.SafePose;
+
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.flapClose;
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.speedThenShoot;
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.spinUp;
@@ -74,7 +76,7 @@ public class sankalp_red_up_2_tip_park_autoV3 extends LinearOpMode {
         shooterSS.velocityOverride = RED_UP_V3_SHOOTER_VEL_SHOOT_POSE_1;         // this auto's shooter speed (TeleOp keeps its own)
 
         follower = Constants.create(hardwareMap);
-        follower.setPose(sankalp_red_up_2_tip_park_v3.START);         // robot must be placed exactly here
+        SafePose.set(hardwareMap, follower, sankalp_red_up_2_tip_park_v3.START);         // robot must be placed exactly here
         follower.update();
 
         // init positions: shooter OFF, flap + servo2 CLOSED, hood HOOD_POS, intake OFF ... then turret at shoot pose 1
@@ -100,6 +102,9 @@ public class sankalp_red_up_2_tip_park_autoV3 extends LinearOpMode {
             stopEverything();
             return;
         }
+
+        // START pressed: set the start pose again, so a bump while waiting in INIT does not matter
+        SafePose.set(hardwareMap, follower, sankalp_red_up_2_tip_park_v3.START);
 
         // ==================== THE AUTO (made at START, so Dashboard changes during INIT are used) ====================
         shooterSS.velocityOverride = RED_UP_V3_SHOOTER_VEL_SHOOT_POSE_1;

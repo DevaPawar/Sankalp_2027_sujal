@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.auto.blue;
 
+import org.firstinspires.ftc.teamcode.hardware.SafePose;
+
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.speedThenShoot;
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.spinUp;
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.stopAll;
@@ -76,7 +78,7 @@ public class sankalp_blue_down_half_tip_park_cam_auto extends LinearOpMode {
         shooterSS.velocityOverride = BLUE_UP_SHOOTER_VEL_SHOOT_POSE_2;
 
         follower = Constants.create(hardwareMap);
-        follower.setPose(sankalp_blue_down_half_tip_park.START);
+        SafePose.set(hardwareMap, follower, sankalp_blue_down_half_tip_park.START);
         follower.update();
 
         // init positions (shooter OFF, flap + servo2 CLOSED, hood HOOD_POS ...), then turret at the shoot pose
@@ -104,6 +106,9 @@ public class sankalp_blue_down_half_tip_park_cam_auto extends LinearOpMode {
             stopEverything();
             return;
         }
+
+        // START pressed: set the start pose again, so a bump while waiting in INIT does not matter
+        SafePose.set(hardwareMap, follower, sankalp_blue_down_half_tip_park.START);
 
         // ==================== THE AUTO ====================
         shooterSS.velocityOverride = BLUE_UP_SHOOTER_VEL_SHOOT_POSE_2;   // pick up a Dashboard change made during INIT
