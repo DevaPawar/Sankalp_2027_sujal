@@ -28,7 +28,7 @@ import org.firstinspires.ftc.teamcode.imu.NavxIMU;
  * Tuning order (Tuning OpMode on the Driver Hub / Panels):
  *   1. Mecanum Tuner    -> paste into drivetrainConfig
  *   2. Two Wheel Tuner  -> paste into localizerConfig (IMU Type = NAVX, keep c.imu.set(new NavxIMU()))
- *      Validation OpModes (Pod Port Check, Ticks Per Inch, Pod Offset) can double check step 2
+ *      Validation OpModes (Pod Port Checkf, Ticks Per Inch, Pod Offset) can double check step 2
  *   3. Foresight Tuner  -> replace the whole foresightConfig block
  *   4. Tests            -> Localization / Line / Curve / Hold to check
  */
@@ -72,15 +72,15 @@ public class Constants {
     // Dead wheels are read through the encoder port of a motor, so the pod names are the
     // motor names whose encoder port each pod is plugged into. Change these to match the wiring.
     public static TwoWheelConfig localizerConfig = new TwoWheelConfig(c -> {
-        c.xPodName.set("fr");//"br"
-        c.yPodName.set("br");//"fr"
+        c.xPodName.set("br");//"br"
+        c.yPodName.set("fr");//"fr"
         c.imuName.set("navx");
         c.xPodOffset.set(3.6765130690951917);
         c.yPodOffset.set(0.875442216289385);
         c.forwardTicksToInches.set(7.162262789951185E-4);
         c.strafeTicksToInches.set(7.162978647268316E-4);
         c.xPodDirection.set(Encoder.REVERSE);
-        c.yPodDirection.set(Encoder.REVERSE);
+        c.yPodDirection.set(Encoder.FORWARD);
         c.imu.set(new NavxIMU());
     });
 
@@ -99,8 +99,33 @@ public class Constants {
 //        c.imu.set(new NavxIMU());
 //    });
 
-
     public static ForesightConfig foresightConfig = new ForesightConfig(
+            c -> {
+                Controller primaryTranslationalForward = Controller.proportional(0.24236485197391602);
+                Controller secondaryTranslationalForward = Controller.proportional(0.08954733669624504);
+                Controller primaryTranslationalLateral = Controller.proportional(0.3482880729822492);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.12868313653823202);
+
+                c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
+                c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
+
+                c.coast.set(Controller.proportionalFeedforward(0.00934277181344666));
+                c.brake.set(Controller.proportionalFeedforward(0.007941356041429662));
+
+                c.headingFeedback.set(Controller.proportional(3.6067659168789215));
+                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.07752373646325772, 0.003123497245110186));
+
+                c.linearBrakeCoefficients.set(Matrix.diag(0.08377394062752297, 0.06975942324848489));
+                c.quadraticBrakeCoefficients.set(Matrix.diag(0.00267630025560486, 0.002200988519145979));
+
+                c.maxAchievableForwardVelocity.set(93.64764514197061);
+                c.maxAchievableStrafeVelocity.set(76.56622913336965);
+                c.naturalForwardDeceleration.set(24.392671690092325);
+                c.naturalStrafeDeceleration.set(54.9032442409665);
+            }
+    );
+
+    public static ForesightConfig foresightConfig1 = new ForesightConfig(
             c -> {
                 Controller primaryTranslationalForward = Controller.proportional(0.3263316382683804);
                 Controller secondaryTranslationalForward = Controller.proportional(0.12057082059819825);

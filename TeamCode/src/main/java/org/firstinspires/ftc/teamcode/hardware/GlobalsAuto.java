@@ -14,11 +14,11 @@ public class GlobalsAuto {
 
     // ==================== RED UP 2 TIP PARK (sankalp_red_up_2_tip_park) ====================
     // SHOOT POSE 1 = START (28.75, 8.75, 270): preloads -> red UP hive (3 pollen), 49.6 in
-    public static double RED_UP_TURRET_SHOOT1 = 0.375;  // 144.2 deg, measured 2026-12-04 (matches the computed aim)
-    public static double RED_UP_SHOOTER_VEL_SHOOT_POSE_1 = 1980;   // ticks/s
+    public static double RED_UP_TURRET_SHOOT1 = 0.34; //0.375;  // 144.2 deg, measured 2026-12-04 (matches the computed aim)
+    public static double RED_UP_SHOOTER_VEL_SHOOT_POSE_1 = 2000;   // ticks/s
     // SHOOT POSE 2 = SHOOT (28.75, 132.75, 90): garden + flower pollen -> red DOWN hive (nearest), 52.4 in (turret pivot)
-    public static double RED_UP_TURRET_SHOOT2 = 0.635;  // 213.6 deg, COMPUTED - check in TeleOp 4 test mode
-    public static double RED_UP_SHOOTER_VEL_SHOOT_POSE_2 = 1960;   // ticks/s
+    public static double RED_UP_TURRET_SHOOT2 = 0.66;  // 213.6 deg, COMPUTED - check in TeleOp 4 test mode
+    public static double RED_UP_SHOOTER_VEL_SHOOT_POSE_2 = 2000;   // ticks/s
     // (the shooter speeds are for this auto only; TeleOp keeps SHOOTER_V1_VELOCITY)
 
     // ==================== RED UP 2 TIP PARK SUJAL (sankalp_red_up_2_tip_park_sujal) ====================
@@ -76,7 +76,7 @@ public class GlobalsAuto {
     public static boolean CAM_UPSIDE_DOWN = true;     // camera mounted upside down (2026-12-04): flips the tag pose up / right signs
     public static double CAM_TIP_HEIGHT_IN = 52.0;     // 2026-12-04 (was 37); field read: tipped RED SCORING ~57.8 in    // tag centre higher than this = CELL raised (tipped up)
     public static double CAM_TIP_CONFIRM_S = 0.3;     // must stay "tipped" this long (no single-frame mistakes)
-    public static double CAM_LATEST_SHOOT_S = 20.0;   // seconds after START: stop waiting for the tip (time left to shoot + park)
+    public static double CAM_LATEST_SHOOT_S = 5.0;   // seconds after START: stop waiting for the tip (time left to shoot + park)
     public static boolean CAM_SHOOT_IF_NO_TIP = true; // no tip by CAM_LATEST_SHOOT_S: true = shoot anyway, false = just park
     // lens (Hikvision is not in the SDK calibration list): 0 = let the SDK estimate (heights less exact).
     // From a calibration at 640 x 480: fx, fy (pixels), cx, cy (image centre ~320, 240).
