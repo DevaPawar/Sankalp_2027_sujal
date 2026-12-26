@@ -209,7 +209,8 @@ public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
             robot.clearBulkCache();
             CommandScheduler.getInstance().run();   // runs the auto list + subsystem periodic()
             follower.update();                      // drives the robot along the current path
-            logRow("RUN");
+            PoseStore.track(follower, isStopRequested());   // last good pose (not the junk one of the STOP loop)
+            if (!isStopRequested()) logRow("RUN");   // the STOP loop reads junk from the hubs: not logged
 
             telemetry.addData("Step", step + "   leg " + leg);
             telemetry.addData("Pose", poseText());
@@ -243,12 +244,13 @@ public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
 
     /** STOP pressed: save the pose for TeleOp, everything off. */
     private void stopEverything() {
-        PoseStore.autoEndPose = follower.pose();
+        PoseStore.saveAutoEnd(follower);   
         intakeSS.stop();
         shooterSS.stop();
         follower.stop();
         CommandScheduler.getInstance().reset();
-        log.event("STOP, pose " + poseText() + " | navX glitches ignored: " + org.firstinspires.ftc.teamcode.imu.NavxIMU.glitchesIgnored);
+        log.event("STOP, last good pose " + poseText(PoseStore.autoEndPose) + " (saved for TeleOp) | navX glitches ignored: "
+                + org.firstinspires.ftc.teamcode.imu.NavxIMU.glitchesIgnored);
         log.close();                               // the writer thread finishes the file by itself
     }
 
@@ -579,7 +581,11 @@ public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
     }
 
     private String poseText() {
-        Pose p = follower.pose();
+        return poseText(follower.pose());
+    }
+
+    private static String poseText(Pose p) {
+        if (p == null) return "-";
         return String.format(Locale.US, "x %.2f  y %.2f  h %.2f", p.x(), p.y(), Math.toDegrees(p.heading()));
     }
 }

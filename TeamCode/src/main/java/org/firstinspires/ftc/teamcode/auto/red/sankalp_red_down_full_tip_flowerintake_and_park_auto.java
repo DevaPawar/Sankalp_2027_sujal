@@ -158,6 +158,7 @@ public class sankalp_red_down_full_tip_flowerintake_and_park_auto extends Linear
             robot.clearBulkCache();
             CommandScheduler.getInstance().run();
             follower.update();
+            PoseStore.track(follower, isStopRequested());   // last good pose (not the junk one of the STOP loop)
 
             telemetry.addData("Step", step);
             telemetry.addData("Pose", poseText());
@@ -178,7 +179,7 @@ public class sankalp_red_down_full_tip_flowerintake_and_park_auto extends Linear
     }
 
     private void stopEverything() {
-        PoseStore.autoEndPose = follower.pose();   // the next TeleOp starts from here
+        PoseStore.saveAutoEnd(follower);      // the next TeleOp starts from here
         intakeSS.stop();
         shooterSS.stop();
         follower.stop();

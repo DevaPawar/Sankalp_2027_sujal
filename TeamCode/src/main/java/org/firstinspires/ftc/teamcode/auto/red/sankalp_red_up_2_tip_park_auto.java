@@ -122,6 +122,7 @@ public class sankalp_red_up_2_tip_park_auto extends LinearOpMode {
             robot.clearBulkCache();
             CommandScheduler.getInstance().run();
             follower.update();
+            PoseStore.track(follower, isStopRequested());   // last good pose (not the junk one of the STOP loop)
 
             telemetry.addData("Step", step);
             telemetry.addData("Time", "%.1f s", matchTimer.seconds());
@@ -202,7 +203,7 @@ public class sankalp_red_up_2_tip_park_auto extends LinearOpMode {
     // ==================== HELPERS ====================
 
     private void cleanUp() {
-        PoseStore.autoEndPose = follower.pose();   // the next TeleOp starts from here
+        PoseStore.saveAutoEnd(follower);      // the next TeleOp starts from here
         intakeSS.stop();
         shooterSS.stop();
         follower.stop();

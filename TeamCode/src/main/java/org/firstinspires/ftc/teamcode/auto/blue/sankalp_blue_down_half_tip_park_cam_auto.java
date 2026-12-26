@@ -150,6 +150,7 @@ public class sankalp_blue_down_half_tip_park_cam_auto extends LinearOpMode {
             robot.clearBulkCache();
             CommandScheduler.getInstance().run();
             follower.update();
+            PoseStore.track(follower, isStopRequested());   // last good pose (not the junk one of the STOP loop)
 
             telemetry.addData("Step", step);
             telemetry.addData("Time", "%.1f s  (stop waiting for tip at %.1f s)", matchTimer.seconds(), CAM_LATEST_SHOOT_S);
@@ -172,7 +173,7 @@ public class sankalp_blue_down_half_tip_park_cam_auto extends LinearOpMode {
     }
 
     private void stopEverything() {
-        PoseStore.autoEndPose = follower.pose();   // the next TeleOp starts from here
+        PoseStore.saveAutoEnd(follower);      // the next TeleOp starts from here
         cam.close();                               // camera off
         intakeSS.stop();
         shooterSS.stop();
