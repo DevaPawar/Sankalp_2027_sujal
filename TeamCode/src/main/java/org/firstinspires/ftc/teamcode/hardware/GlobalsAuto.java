@@ -31,11 +31,11 @@ public class GlobalsAuto {
 
     // ==================== RED UP 2 TIP PARK V3, no flower (sankalp_red_up_2_tip_park_v3) ====================
     // SHOOT POSE 1 = START (40.75, 8.75, 270): preloads -> red UP hive, 43.7 in (same start as SUJAL above)
-    public static double RED_UP_V3_TURRET_SHOOT1 = 0.398;   // 157.1 deg, COMPUTED (formula gave 0.341 where 0.34 was measured) - check
+    public static double RED_UP_V3_TURRET_SHOOT1 = 0.42;   // 157.1 deg, COMPUTED (formula gave 0.341 where 0.34 was measured) - check
     public static double RED_UP_V3_SHOOTER_VEL_SHOOT_POSE_1 = 2000;   // ticks/s, START VALUE (= RED_UP pose 1, 2000) - tune
     // SHOOT POSE 2 = SHOOT (29.07, 128.28, 90): garden pollen -> red DOWN hive, 48.5 in (turret pivot)
     public static double RED_UP_V3_TURRET_SHOOT2 = 0.661;   // 216.2 deg, COMPUTED (formula gave 0.649 where 0.66 was measured) - check
-    public static double RED_UP_V3_SHOOTER_VEL_SHOOT_POSE_2 = 2000;   // ticks/s, START VALUE (= RED_UP pose 2, 52.4 in, 2000) - tune
+    public static double RED_UP_V3_SHOOTER_VEL_SHOOT_POSE_2 = 1950;   // ticks/s, START VALUE (= RED_UP pose 2, 52.4 in, 2000) - tune
     // Measure both in TeleOp 4 TEST MODE with the robot on each pose, WITHOUT the shoot pose buttons
     // (those reset to the V2 poses and change the RED_UP_* numbers), then type the numbers in here.
 
@@ -103,7 +103,7 @@ public static double AUTO_SHOOT_EXTRA_S = 2;      // shot: after all 4 beams are
                                                          // Logs 2026-12-26: 300 -> turn 1.18 s, 500 -> 1.03 s, no overshoot in both.
                                                          // Lower = gentler; higher = faster (the robot can't go much above ~550).
     public static double AUTO_TURN_ACCEL_DPS2 = 1200.0;  // ... and speeds up / slows down at most this hard (deg/s^2)
-    public static double AUTO_SETTLE_SPEED_IPS = 3.0;    // SettleCommand: robot counts as stopped below this speed (in/s)
+    public static double AUTO_SETTLE_SPEED_IPS = 10.0;    // SettleCommand: robot counts as stopped below this speed (in/s)
     public static double AUTO_SETTLE_TURN_DPS = 10.0;    // ... and below this turn rate (deg/s)
     public static double AUTO_SETTLE_POS_IN = 1.0;       // ... and within this distance of the target (in)
     public static double AUTO_SETTLE_HEADING_DEG = 2.0;  // ... and within this heading of the target (deg)

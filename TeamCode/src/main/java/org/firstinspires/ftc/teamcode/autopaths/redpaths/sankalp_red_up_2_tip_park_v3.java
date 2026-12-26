@@ -28,8 +28,8 @@ public class sankalp_red_up_2_tip_park_v3 {
     public static final Pose START          = DEG.of(40.75,   8.75, 270);   // = shoot pose 1 (preloads -> red UP hive)
     public static final Pose GARDEN         = DEG.of( 5.75,   8.75, 270);
     public static final Pose MID            = DEG.of(23.00,  63.57, 270);   // end of gardenToShoot, the robot stops here
-    public static final Pose SHOOT          = DEG.of(29.07, 128.28,  90);   // = shoot pose 2 (garden pollen -> red DOWN hive)
-    public static final Pose PARK           = DEG.of( 8.00, 125.00,  90);
+    public static final Pose SHOOT          = DEG.of(28, 126,  90);   // = shoot pose 2 (garden pollen -> red DOWN hive)
+    public static final Pose PARK           = DEG.of( 8.00, 120,  90);
 
     // Bezier control points (heading not used)
     public static final Pose GARDEN_CONTROL = DEG.of(24.81,  40.51, 0);   // start  -> garden
