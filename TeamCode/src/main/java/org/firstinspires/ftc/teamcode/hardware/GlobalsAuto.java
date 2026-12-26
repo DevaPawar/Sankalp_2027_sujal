@@ -50,7 +50,7 @@ public class GlobalsAuto {
     // COMPUTED (same formula as every other turret value here). Robot 3 deg twisted = 0.014 different -> the auto first
     // straightens to 90 at the flower (settle). If it shoots to one side: right of the hive -> lower, left -> higher.
     public static double RED_UP_V4_TURRET_FLOWER = 0.578;
-    public static double RED_UP_V4_SHOOTER_VEL_FLOWER = 1950;     // ticks/s, START VALUE (closer than shot 1 / 2: 38 in) - tune
+    public static double RED_UP_V4_SHOOTER_VEL_FLOWER = 1900;     // ticks/s, START VALUE (closer than shot 1 / 2: 38 in) - tune
     public static double RED_UP_V4_TO_FLOWER_TIMEOUT_S = 2.5;     // shoot -> flower path is cut off after this (it gets close in ~1.6 s;
                                                                   // was AUTO_PATH_TIMEOUT_S 4 s and it ALWAYS ran into it, pushing)
     public static double RED_UP_V4_FLOWER_INTAKE_S = 2.5;         // flower: after ARRIVING intake until all 4 beams, at most this long
