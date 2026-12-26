@@ -14,7 +14,10 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
  *   new PathCommand(follower, path, 4.0)             cut off after 4 s (robot stuck)
  *   new PathCommand(follower, path, 4.0, 0.6)        ... and at most 60 % path speed
  *
- * Ends at the end of the path (atParametricEnd) or at the timeout, then holds the current pose.
+ * Ends at the end of the path (atParametricEnd) or at the timeout.
+ *   ARRIVED   -> holds the path's END POSE (x, y AND heading). Before 2026-12-26 it held the robot's current
+ *                pose, so a few degrees of yaw while braking stayed for good (V3 LOG: shot at 82.9 deg, not 90).
+ *   TIMEOUT / interrupted -> holds the current pose (robot is stuck or the plan changed: don't fight it).
  * follower.update() must be called every loop by the OpMode.
  */
 public class PathCommand extends CommandBase {
@@ -66,8 +69,9 @@ public class PathCommand extends CommandBase {
 
     @Override
     public void end(boolean interrupted) {
-        follower.hold(follower.pose());   // stay where we are (end, timeout or interrupted)
         endedAtS = timer.seconds();
+        boolean arrived = !interrupted && endedAtS < timeoutSeconds;
+        follower.hold(arrived ? path.endPose() : follower.pose());
         done = true;
     }
 

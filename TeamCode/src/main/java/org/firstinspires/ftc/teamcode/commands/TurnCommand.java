@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.commands;
 
+import static org.firstinspires.ftc.teamcode.hardware.GlobalsAuto.AUTO_TURN_ACCEL_DPS2;
+import static org.firstinspires.ftc.teamcode.hardware.GlobalsAuto.AUTO_TURN_MAX_DPS;
+
 import com.arcrobotics.ftclib.command.CommandBase;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -12,9 +15,16 @@ import com.qualcomm.robotcore.util.ElapsedTime;
  *   new TurnCommand(follower, pose, 3.0, 2.0)   turn to pose's heading, done within 3 deg (and nearly stopped
  *                                               turning), or after 2 s
  *
- * The follower holds the target pose (its x, y AND heading), so the robot also stays on that point.
- * Direction = the shorter way. For a 180 deg turn give 89.9 / 90.1 style headings to pick the direction.
- * Turn speed comes from the hold controller (Constants: holdPointHeadingScaling).
+ * The follower holds the target pose's x, y the whole time, so the robot stays on that point.
+ * Direction = the shorter way from where the robot faces at the start. For a 180 deg turn give 89.9 / 90.1
+ * style headings to pick the direction.
+ *
+ * SPEED-LIMITED (2026-12-26): the heading it holds does NOT jump to the target. It moves there at most
+ * AUTO_TURN_MAX_DPS, speeding up / slowing down at AUTO_TURN_ACCEL_DPS2 (GlobalsAuto, Dashboard).
+ * Why: the V3 LOGs showed the old jump asking for 6x full turn power for a 176 deg error. The wheels maxed out,
+ * Pedro scaled the position hold down to ~15 %, the robot slid ~10 in, spun at 550 deg/s and overshot 90 by
+ * 11-17 deg, then turned back. With a moving target the error stays small, nothing maxes out, the position hold
+ * keeps working and the turn stops where it should.
  * Ends still holding the target pose. follower.update() must be called every loop by the OpMode.
  */
 public class TurnCommand extends CommandBase {
@@ -26,6 +36,12 @@ public class TurnCommand extends CommandBase {
     private final double toleranceRad;
     private final double timeoutSeconds;
     private final ElapsedTime timer = new ElapsedTime();
+    private final ElapsedTime loopTimer = new ElapsedTime();
+
+    private double setpoint;    // heading held right now (rad, unwrapped)
+    private double goal;        // final heading (rad, unwrapped, same turn as setpoint)
+    private double rate;        // how fast the setpoint moves now (rad/s, >= 0)
+    private double direction;   // +1 CCW, -1 CW
 
     public TurnCommand(Follower follower, Pose target, double toleranceDeg, double timeoutSeconds) {
         this.follower = follower;
@@ -37,18 +53,48 @@ public class TurnCommand extends CommandBase {
     @Override
     public void initialize() {
         timer.reset();
-        follower.hold(target);
+        loopTimer.reset();
+        setpoint = follower.pose().heading();
+        double turn = Angle.normalizeSigned(target.heading() - setpoint);   // the shorter way
+        goal = setpoint + turn;
+        direction = Math.signum(turn);
+        rate = 0.0;
+        holdSetpoint();
+    }
+
+    @Override
+    public void execute() {
+        double dt = Math.min(loopTimer.seconds(), 0.1);   // a slow loop must not make the target jump
+        loopTimer.reset();
+
+        double maxRate = Math.toRadians(Math.max(AUTO_TURN_MAX_DPS, 1.0));
+        double accel = Math.toRadians(Math.max(AUTO_TURN_ACCEL_DPS2, 1.0));
+        double left = Math.abs(goal - setpoint);
+
+        // trapezoid: speed up at accel, cruise at maxRate, slow down so the rate reaches 0 at the goal
+        double stopRate = Math.sqrt(2.0 * accel * left);
+        rate = Math.min(Math.min(rate + accel * dt, maxRate), stopRate);
+
+        double step = rate * dt;
+        setpoint = step >= left ? goal : setpoint + direction * step;
+        holdSetpoint();
     }
 
     @Override
     public boolean isFinished() {
+        boolean setpointThere = setpoint == goal;
         double error = Math.abs(Angle.normalizeSigned(target.heading() - follower.pose().heading()));
         double turnRate = Math.abs(Math.toDegrees(follower.twist().omega));
-        return (error < toleranceRad && turnRate < STOPPED_TURN_DEG_S) || timer.seconds() >= timeoutSeconds;
+        return (setpointThere && error < toleranceRad && turnRate < STOPPED_TURN_DEG_S)
+                || timer.seconds() >= timeoutSeconds;
     }
 
     @Override
     public void end(boolean interrupted) {
         follower.hold(target);   // keep holding the turned pose
+    }
+
+    private void holdSetpoint() {
+        follower.hold(new Pose(target.x(), target.y(), Angle.normalize(setpoint)));
     }
 }

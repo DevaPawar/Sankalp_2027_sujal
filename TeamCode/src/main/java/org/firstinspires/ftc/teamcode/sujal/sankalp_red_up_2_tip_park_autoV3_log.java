@@ -28,6 +28,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.autopaths.redpaths.sankalp_red_up_2_tip_park_v3;
 import org.firstinspires.ftc.teamcode.commands.IntakeUntilFullCommand;
 import org.firstinspires.ftc.teamcode.commands.PathCommand;
+import org.firstinspires.ftc.teamcode.commands.SettleCommand;
 import org.firstinspires.ftc.teamcode.commands.TurnCommand;
 import org.firstinspires.ftc.teamcode.hardware.GlobalsAuto;
 import org.firstinspires.ftc.teamcode.hardware.GlobalsTeleOp;
@@ -163,9 +164,11 @@ public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
                 new ParallelCommandGroup(
                         new SequentialCommandGroup(
                                 pathLeg("blue", blue, new PathCommand(follower, blue, AUTO_PATH_TIMEOUT_S)),
+                                settleLeg("settle-mid", blue.endPose()),                     // STOP at MID before turning
                                 turnLeg(new TurnCommand(follower, sankalp_red_up_2_tip_park_v3.MID_TURNED,   // no driving, only turning
                                         AUTO_TURN_TOLERANCE_DEG, AUTO_TURN_TIMEOUT_S)),
-                                pathLeg("green", green, new PathCommand(follower, green, AUTO_LONG_PATH_TIMEOUT_S))
+                                pathLeg("green", green, new PathCommand(follower, green, AUTO_LONG_PATH_TIMEOUT_S)),
+                                settleLeg("settle-shoot", green.endPose())                   // stopped at 90 deg before shooting
                         ),
                         turret(robot, RED_UP_V3_TURRET_SHOOT2),                      // turret ready while driving
                         shooterSS.velocityCommand(RED_UP_V3_SHOOTER_VEL_SHOOT_POSE_2)           // shooter speed for shoot pose 2
@@ -241,7 +244,7 @@ public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
         shooterSS.stop();
         follower.stop();
         CommandScheduler.getInstance().reset();
-        log.event("STOP, pose " + poseText());
+        log.event("STOP, pose " + poseText() + " | navX glitches ignored: " + org.firstinspires.ftc.teamcode.imu.NavxIMU.glitchesIgnored);
         log.close();                               // the writer thread finishes the file by itself
     }
 
@@ -269,6 +272,29 @@ public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
                     name, cmd.seconds(), interrupted ? "INTERRUPTED" : cmd.timedOut() ? "TIMED OUT" : "arrived", poseText(),
                     p.distance(e), fwdErr(p, e), leftErr(p, e), headingDiffDeg(e.heading(), p.heading()),
                     speed(), Math.toDegrees(follower.twist().omega)));
+            leg = name + "-end";
+        }));
+    }
+
+    /** Wait until the robot has stopped on a pose (SettleCommand), with START / END lines. */
+    private LoggedCommand settleLeg(String name, Pose target) {
+        SettleCommand cmd = new SettleCommand(follower, target);
+        return new LoggedCommand(cmd, () -> safe(name + " start", () -> {
+            leg = name;
+            legTimer.reset();
+            Pose p = follower.pose();
+            log.event(String.format(Locale.US, "LEG %s START at %.2f s: pose %s | target (%.2f, %.2f, %.1f) |"
+                            + " off by %.2f in, heading %.1f deg | speed %.1f in/s, turn %.1f deg/s",
+                    name, matchTimer.seconds(), poseText(), target.x(), target.y(), Math.toDegrees(target.heading()),
+                    p.distance(target), headingDiffDeg(target.heading(), p.heading()), speed(),
+                    Math.toDegrees(follower.twist().omega)));
+        }), interrupted -> safe(name + " end", () -> {
+            Pose p = follower.pose();
+            log.event(String.format(Locale.US, "LEG %s END after %.2f s (%s): pose %s | off by %.2f in, heading %.1f deg |"
+                            + " speed %.1f in/s, turn %.1f deg/s",
+                    name, legTimer.seconds(), interrupted ? "INTERRUPTED" : cmd.timedOut() ? "TIME LIMIT" : "settled",
+                    poseText(), p.distance(target), headingDiffDeg(target.heading(), p.heading()), speed(),
+                    Math.toDegrees(follower.twist().omega)));
             leg = name + "-end";
         }));
     }

@@ -66,8 +66,27 @@ public class NavxIMU implements CustomIMU {
         yawOffset = rawYaw();
     }
 
+    // GLITCH FILTER (2026-12-26): about once a run the I2C read fails and the driver returns yaw = EXACTLY 0
+    // (seen in the V3 LOGs together with a 99-129 ms loop). Pedro took that as a real heading jump: the pose
+    // jumped up to 7.5 in and the robot spun to "correct" it. A reading of exactly 0 while the last good one was
+    // more than ~3 deg away is ignored (the last good value is used). If it stays 0 for MAX_ZERO_READS reads in a
+    // row it is believed (the robot may really be there).
+    public static int MAX_ZERO_READS = 5;
+    private static final double NEAR_ZERO_RAD = Math.toRadians(3.0);
+    private double lastGoodYaw = 0.0;
+    private int zeroReads = 0;
+    public static int glitchesIgnored = 0;   // for telemetry / logs
+
     private double rawYaw() {
-        return direction * navx.getAngularOrientation(
+        double yaw = navx.getAngularOrientation(
                 AxesReference.INTRINSIC, AxesOrder.ZYX, AngleUnit.RADIANS).firstAngle;
+        if (yaw == 0.0 && Math.abs(lastGoodYaw) > NEAR_ZERO_RAD && zeroReads < MAX_ZERO_READS) {
+            zeroReads++;
+            glitchesIgnored++;
+            return direction * lastGoodYaw;
+        }
+        zeroReads = 0;
+        lastGoodYaw = yaw;
+        return direction * yaw;
     }
 }

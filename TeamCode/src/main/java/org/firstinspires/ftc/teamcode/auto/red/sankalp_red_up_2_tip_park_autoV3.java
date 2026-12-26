@@ -22,6 +22,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.autopaths.redpaths.sankalp_red_up_2_tip_park_v3;
 import org.firstinspires.ftc.teamcode.commands.IntakeUntilFullCommand;
 import org.firstinspires.ftc.teamcode.commands.PathCommand;
+import org.firstinspires.ftc.teamcode.commands.SettleCommand;
 import org.firstinspires.ftc.teamcode.commands.TurnCommand;
 import org.firstinspires.ftc.teamcode.hardware.RobotHardware;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -133,9 +134,11 @@ public class sankalp_red_up_2_tip_park_autoV3 extends LinearOpMode {
                 new ParallelCommandGroup(
                         new SequentialCommandGroup(
                                 new PathCommand(follower, sankalp_red_up_2_tip_park_v3.gardenToShoot(), AUTO_PATH_TIMEOUT_S),
+                                new SettleCommand(follower, sankalp_red_up_2_tip_park_v3.MID),              // STOP at MID before turning
                                 new TurnCommand(follower, sankalp_red_up_2_tip_park_v3.MID_TURNED,           // no driving, only turning
-                                        AUTO_TURN_TOLERANCE_DEG, AUTO_TURN_TIMEOUT_S),
-                                new PathCommand(follower, sankalp_red_up_2_tip_park_v3.gardenHeadingChange(), AUTO_LONG_PATH_TIMEOUT_S)
+                                        AUTO_TURN_TOLERANCE_DEG, AUTO_TURN_TIMEOUT_S),                       // (speed-limited turn)
+                                new PathCommand(follower, sankalp_red_up_2_tip_park_v3.gardenHeadingChange(), AUTO_LONG_PATH_TIMEOUT_S),
+                                new SettleCommand(follower, sankalp_red_up_2_tip_park_v3.SHOOT)             // stopped at 90 deg before shooting
                         ),
                         turret(robot, RED_UP_V3_TURRET_SHOOT2),                      // turret ready while driving
                         shooterSS.velocityCommand(RED_UP_V3_SHOOTER_VEL_SHOOT_POSE_2)           // shooter speed for shoot pose 2
