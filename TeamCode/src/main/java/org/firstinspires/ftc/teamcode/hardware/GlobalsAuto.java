@@ -97,6 +97,8 @@ public static double AUTO_SHOOT_EXTRA_S = 2;      // shot: after all 4 beams are
     public static double AUTO_SERVO2_UP_AT = 0.5;        // flower -> shoot: servo2 CLOSE (up) at this path fraction
     public static double AUTO_PATH_TIMEOUT_S = 4.0;      // short paths are cut off after this long (robot stuck)
     public static double AUTO_LONG_PATH_TIMEOUT_S = 10.0; // long paths (garden -> shoot, ~125 in + turn)
+    public static double AUTO_TURN_TOLERANCE_DEG = 3.0;  // TurnCommand (turn on the spot) is done within this many deg
+    public static double AUTO_TURN_TIMEOUT_S = 2.5;      // ... or after this long (raise it if the 180 turn is cut short)
 
     // old (not used by the red up auto)
     public static double AUTO_TURRET_PRELOAD = 0.5;
