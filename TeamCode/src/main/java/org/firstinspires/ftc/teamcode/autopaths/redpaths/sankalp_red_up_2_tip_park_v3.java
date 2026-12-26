@@ -14,10 +14,11 @@ import com.pedropathing.paths.Path;
  *
  * Heading in degrees, 0 = +x, counter-clockwise positive. The JSON startPoint says 90, but its first path
  * holds 270, so the robot starts facing DOWN (270), front on the bottom wall.
- * gardenHeadingChange: the JSON has 90 -> 90 there, while the robot arrives at MID facing 270. Taken
- * literally, the robot would snap 180 deg at the start of that path, and an exact 180 can turn either way.
- * So it turns smoothly 270 -> 89.9 over the whole path instead: 89.9 = counter-clockwise, through 0
- * (facing the hive halfway, 5 in clear of it). For clockwise (through 180, facing the red wall) use 90.1.
+ * The 270 -> 90 heading change is on gardenToShoot (garden -> MID), smoothly over the whole path, and
+ * gardenHeadingChange then holds 90. 89.9 = counter-clockwise turn, through 0 (an exact 180 could turn
+ * either way). For clockwise (through 180, facing the red wall halfway) use 90.1.
+ * Wall check (ideal follower): turning from the very start leaves ~0.4 in between a robot corner and the
+ * red wall just after the garden (holding 270 for the first 10 % of the path would leave ~1.2 in).
  */
 public class sankalp_red_up_2_tip_park_v3 {
 
@@ -26,7 +27,7 @@ public class sankalp_red_up_2_tip_park_v3 {
     // Poses
     public static final Pose START          = DEG.of(40.75,   8.75, 270);   // = shoot pose 1 (preloads -> red UP hive)
     public static final Pose GARDEN         = DEG.of( 5.75,   8.75, 270);
-    public static final Pose MID            = DEG.of(23.00,  63.57, 270);   // end of gardenToShoot, the robot stops here
+    public static final Pose MID            = DEG.of(23.00,  63.57,  90);   // end of gardenToShoot, the robot stops here
     public static final Pose SHOOT          = DEG.of(22.06, 125.76,  90);   // = shoot pose 2 (garden pollen -> red DOWN hive)
     public static final Pose PARK           = DEG.of( 8.00, 125.00,  90);
 
@@ -35,23 +36,23 @@ public class sankalp_red_up_2_tip_park_v3 {
     public static final Pose MID_CONTROL    = DEG.of(23.72,  40.48, 0);   // garden -> mid
     public static final Pose SHOOT_CONTROL  = DEG.of(38.68,  85.88, 0);   // mid    -> shoot
 
-    // Heading at the end of gardenHeadingChange (see the note above: 89.9 = counter-clockwise turn)
-    public static final double SHOOT_ARRIVE_HEADING_DEG = 89.9;
-    private static final Pose SHOOT_ARRIVE  = DEG.of(22.06, 125.76, SHOOT_ARRIVE_HEADING_DEG);
+    // Heading at the end of gardenToShoot (see the note above: 89.9 = counter-clockwise turn)
+    public static final double MID_ARRIVE_HEADING_DEG = 89.9;
+    private static final Pose MID_ARRIVE    = DEG.of(23.00,  63.57, MID_ARRIVE_HEADING_DEG);
 
     // 1. start -> garden, holding 270                          (JSON: Preload_to_Garden)
     public static Path preloadToGarden() {
         return Paths.curve(START, GARDEN_CONTROL, GARDEN).linear(START, GARDEN);
     }
 
-    // 2. garden -> mid, holding 270 (back leading)             (JSON: Garden_to_shoot)
+    // 2. garden -> mid, turning 270 -> 89.9 counter-clockwise  (JSON: Garden_to_shoot)
     public static Path gardenToShoot() {
-        return Paths.curve(GARDEN, MID_CONTROL, MID).linear(GARDEN, MID);
+        return Paths.curve(GARDEN, MID_CONTROL, MID_ARRIVE).linear(GARDEN, MID_ARRIVE);
     }
 
-    // 3. mid -> shoot, turning 270 -> 89.9 counter-clockwise   (JSON: garden_heading_change)
+    // 3. mid -> shoot, holding 90                              (JSON: garden_heading_change)
     public static Path gardenHeadingChange() {
-        return Paths.curve(MID, SHOOT_CONTROL, SHOOT_ARRIVE).linear(MID, SHOOT_ARRIVE);
+        return Paths.curve(MID, SHOOT_CONTROL, SHOOT).linear(MID, SHOOT);
     }
 
     // 4. shoot -> park, holding 90 (strafes left)              (JSON: flower_to_shoot)
@@ -67,4 +68,5 @@ public class sankalp_red_up_2_tip_park_v3 {
  *   garden_heading_change  end (22.062161255254992, 125.76305247664475)  control (38.67562764471028, 85.87912710623974)  linear 90 -> 90, reverse
  *   flower_to_shoot        end (8, 125)                                  line                                            constant 90
  *   robot 17.75 x 11.25 in
+ * Heading change moved to Garden_to_shoot on request (2026-12-26): 270 -> 89.9 there, garden_heading_change holds 90.
  */

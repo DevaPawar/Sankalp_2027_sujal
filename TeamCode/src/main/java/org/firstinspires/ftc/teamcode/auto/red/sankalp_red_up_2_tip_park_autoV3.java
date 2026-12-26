@@ -44,7 +44,7 @@ import java.util.Locale;
  *   4th argument = max speed for that path only (Pedro v3 built-in maxPathSpeed), e.g. 0.6 = 60 %.
  *
  * SHOOT POSE 1 = START (40.75, 8.75, 270) -> red UP hive.   SHOOT POSE 2 = SHOOT (22.06, 125.76, 90) -> red DOWN hive.
- * Garden -> shoot is 2 paths: gardenToShoot (holds 270, stops at MID 23.0, 63.57) + gardenHeadingChange (turns to 90).
+ * Garden -> shoot is 2 paths: gardenToShoot (turns 270 -> 90, stops at MID 23.0, 63.57) + gardenHeadingChange (holds 90).
  * Numbers: GlobalsAuto (RED_UP_V3_*, AUTO_*) + GlobalsTeleOp (beam timings, servo positions).
  * Find turret / shooter numbers in Simple TeleOp 4 TEST MODE.
  */
@@ -122,7 +122,7 @@ public class sankalp_red_up_2_tip_park_autoV3 extends LinearOpMode {
                         new IntakeUntilFullCommand(robot, intakeSS, follower, AUTO_GARDEN_INTAKE_S)
                 ),
 
-                //ToDo 3. GARDEN -> MID -> SHOOT POSE 2 (2 paths: hold 270, then turn to 90), shoot -> red DOWN hive
+                //ToDo 3. GARDEN -> MID -> SHOOT POSE 2 (2 paths: turn to 90, then hold 90), shoot -> red DOWN hive
                 step("3 garden to shoot"),
                 new ParallelCommandGroup(
                         new SequentialCommandGroup(
