@@ -116,7 +116,7 @@ public class GlobalsAuto {
     public static int RED_DOWN_V2_FLOWER_NUDGE_TIMES = 2;         // flower nudge: out + in this many times (0 = none)
     public static double RED_DOWN_V2_FLOWER_NUDGE_BACK_IN = 2.5;  // ... how far it backs out (in)
     public static double RED_DOWN_V2_FLOWER_NUDGE_WAIT_S = 0.5;   // ... wait after arriving first
-    public static double RED_DOWN_V2_FLOWER_NUDGE_STEP_MAX_S = 0.5; // ... each move at most this long
+    public static double RED_DOWN_V2_FLOWER_NUDGE_STEP_MAX_S = 0.9; // ... each move at most this long
     public static double RED_DOWN_V2_SERVO2_UP_PARK_AT = 0.4;    // flower deploy stays DOWN through the flower shot, goes UP when
                                                                   // the park path is this far done (0.4 = ~5 in back + ~6 in left of the flower)
     public static double RED_DOWN_V2_FLOWER_SHOT_WAIT_S = 1.0;    // then wait this long, then shoot
