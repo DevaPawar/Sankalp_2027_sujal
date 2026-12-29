@@ -65,6 +65,9 @@ public class GlobalsAuto {
     public static double RED_UP_V4_FLOWER_NUDGE_WAIT_S = 0.5;     // ... wait this long after arriving first (pollen often goes in by itself)
     public static double RED_UP_V4_FLOWER_NUDGE_STEP_MAX_S = 0.5; // ... each move (out / in) at most this long
     public static double RED_UP_V4_PRELOAD_DELAY_S = 0.5;         // preload shot: after the flywheel is at speed, wait this long, then shoot
+    public static double RED_UP_V4_SHOT2_READY_TOL = 40;          // shot 2 only: flywheel counts as "at speed" within this (ticks/s).
+                                                                  // It holds ~30-40 above target (1950 -> 1980), so 15 never passed and
+                                                                  // it always waited the full 2 s. Other shots + TeleOp: SHOOTER_READY_TOL
     public static double RED_UP_V4_SHOT_WAIT_S = 0.5;             // before shot 2: robot stopped, wait this long, then shoot
     public static double RED_UP_V4_FLOWER_SHOT_WAIT_S = 1.0;      // before shot 3 (flower): after the intake + straightening + deploy UP,
                                                                   // wait this long, then shoot (the shot itself feeds SLOW until the beams

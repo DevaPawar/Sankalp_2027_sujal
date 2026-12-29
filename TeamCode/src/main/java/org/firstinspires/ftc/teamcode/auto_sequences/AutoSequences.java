@@ -54,6 +54,11 @@ public class AutoSequences {
         return new WaitForSensorCommand(() -> shooterSS.isReadyToShoot(), (long) (timeoutS * 1000));
     }
 
+    /** Same, but "at speed" = within tol.getAsDouble() of the target (read live, e.g. RED_UP_V4_SHOT2_READY_TOL). */
+    public static Command waitForSpeed(ShooterSubsystem shooterSS, double timeoutS, java.util.function.DoubleSupplier tol) {
+        return new WaitForSensorCommand(() -> shooterSS.isReadyToShoot(tol.getAsDouble()), (long) (timeoutS * 1000));
+    }
+
     /** Both turret servos to a fixed position (same map as every TeleOp: 0.1 = left 90, 0.5 = back, 0.9 = right 90). */
     public static Command turret(RobotHardware robot, double position) {
         return new InstantCommand(() -> robot.setTurret(position));
@@ -96,6 +101,15 @@ public class AutoSequences {
                                          ShooterSubsystem shooterSS, double spinUpS) {
         return new SequentialCommandGroup(
                 waitForSpeed(shooterSS, spinUpS),
+                shootAll(robot, intakeSS, shooterSS)
+        );
+    }
+
+    /** Wait for speed within its own tolerance (at most spinUpS), then shoot everything. */
+    public static Command speedThenShoot(RobotHardware robot, IntakeSubsystem intakeSS, ShooterSubsystem shooterSS,
+                                         double spinUpS, java.util.function.DoubleSupplier readyTol) {
+        return new SequentialCommandGroup(
+                waitForSpeed(shooterSS, spinUpS, readyTol),
                 shootAll(robot, intakeSS, shooterSS)
         );
     }

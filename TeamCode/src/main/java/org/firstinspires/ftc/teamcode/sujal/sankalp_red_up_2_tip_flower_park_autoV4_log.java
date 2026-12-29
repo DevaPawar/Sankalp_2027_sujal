@@ -188,7 +188,8 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
                 ),
                 step("4 shoot garden pollen"),
                 new WaitCommand((long) (RED_UP_V4_SHOT_WAIT_S * 1000)),            // stopped: wait, then shoot
-                speedThenShoot(robot, intakeSS, shooterSS, AUTO_SPINUP_TIMEOUT_S),
+                // shot 2 counts as "at speed" within RED_UP_V4_SHOT2_READY_TOL (own value, not SHOOTER_READY_TOL)
+                speedThenShoot(robot, intakeSS, shooterSS, AUTO_SPINUP_TIMEOUT_S, () -> RED_UP_V4_SHOT2_READY_TOL),
 
                 //ToDo 4. FLOWER: SHOOT -> FLOWER (deploy DOWN + intake), SHOT 3 FROM THE FLOWER (no driving back), PARK from there.
                 //        Only if there is time left (RED_UP_V4_FLOWER_LATEST_S), else straight from SHOOT to park.
