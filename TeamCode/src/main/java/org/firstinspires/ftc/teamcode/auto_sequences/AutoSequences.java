@@ -127,6 +127,15 @@ public class AutoSequences {
     }
 
     /** Shooter OFF, intake + feeder OFF, flap CLOSED, servo2 up. */
+    /** Like stopAll, but servo2 (flower deploy) stays where it is - put it up later (e.g. part way into the park path). */
+    public static Command stopAllKeepServo2(IntakeSubsystem intakeSS, ShooterSubsystem shooterSS) {
+        return new ParallelCommandGroup(
+                shooterSS.SHOOTERCommand(SHOOTER.OFF),
+                intakeOff(intakeSS),
+                shooterSS.FLAPCommand(FLAP.CLOSE)
+        );
+    }
+
     public static Command stopAll(IntakeSubsystem intakeSS, ShooterSubsystem shooterSS) {
         return new ParallelCommandGroup(
                 shooterSS.SHOOTERCommand(SHOOTER.OFF),

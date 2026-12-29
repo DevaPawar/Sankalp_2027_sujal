@@ -58,7 +58,8 @@ public class GlobalsAuto {
                                                                   // was AUTO_PATH_TIMEOUT_S 4 s and it ALWAYS ran into it, pushing)
     public static double RED_UP_V4_FLOWER_INTAKE_S = 3.0;         // flower: after ARRIVING intake until all 4 beams, at most this long
                                                                   // (logs: no new pollen came in later than ~2.5 s after arriving)
-    public static double RED_UP_V4_SERVO2_UP_WAIT_S = 0.3;        // flower deploy UP before shot 3, give the servo this long
+    public static double RED_UP_V4_SERVO2_UP_PARK_AT = 0.4;    // flower deploy stays DOWN through the flower shot, goes UP when
+                                                                  // the park path is this far done (0.4 = ~5 in back + ~6 in left of the flower)
     public static double RED_UP_V4_FLOWER_LATEST_S = 18.5;        // go to the flower only if shot 2 is done before this (s after START),
                                                                   // else straight to park
     // FLOWER NUDGE (after the to-flower path, intake running): back straight down off the flower this far, then in again
@@ -87,7 +88,8 @@ public class GlobalsAuto {
     public static double BLUE_UP_V4_SHOOTER_VEL_FLOWER = 1850;
     public static double BLUE_UP_V4_TO_FLOWER_TIMEOUT_S = 2.5;
     public static double BLUE_UP_V4_FLOWER_INTAKE_S = 3.0;
-    public static double BLUE_UP_V4_SERVO2_UP_WAIT_S = 0.3;
+    public static double BLUE_UP_V4_SERVO2_UP_PARK_AT = 0.4;    // flower deploy stays DOWN through the flower shot, goes UP when
+                                                                  // the park path is this far done (0.4 = ~5 in back + ~6 in left of the flower)
     public static double BLUE_UP_V4_FLOWER_LATEST_S = 18.5;
     public static int BLUE_UP_V4_FLOWER_NUDGE_TIMES = 2;
     public static double BLUE_UP_V4_FLOWER_NUDGE_BACK_IN = 2.5;
@@ -115,7 +117,8 @@ public class GlobalsAuto {
     public static double RED_DOWN_V2_FLOWER_NUDGE_BACK_IN = 2.5;  // ... how far it backs out (in)
     public static double RED_DOWN_V2_FLOWER_NUDGE_WAIT_S = 0.5;   // ... wait after arriving first
     public static double RED_DOWN_V2_FLOWER_NUDGE_STEP_MAX_S = 0.5; // ... each move at most this long
-    public static double RED_DOWN_V2_SERVO2_UP_WAIT_S = 0.3;      // flower deploy UP before the flower shot
+    public static double RED_DOWN_V2_SERVO2_UP_PARK_AT = 0.4;    // flower deploy stays DOWN through the flower shot, goes UP when
+                                                                  // the park path is this far done (0.4 = ~5 in back + ~6 in left of the flower)
     public static double RED_DOWN_V2_FLOWER_SHOT_WAIT_S = 1.0;    // then wait this long, then shoot
     public static double RED_DOWN_V2_FLOWER_LATEST_S = 18.5;      // go to the flower only if the preload shot is done before this
                                                                   // (s after START), else straight to park

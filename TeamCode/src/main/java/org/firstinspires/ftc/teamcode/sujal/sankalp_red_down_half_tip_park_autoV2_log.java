@@ -8,6 +8,7 @@ import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.servo2
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.speedThenShoot;
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.spinUp;
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.stopAll;
+import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.stopAllKeepServo2;
 import static org.firstinspires.ftc.teamcode.auto_sequences.AutoSequences.turret;
 import static org.firstinspires.ftc.teamcode.hardware.GlobalsAuto.*;
 import static org.firstinspires.ftc.teamcode.tele_sequences.InitSequence.initSequence;
@@ -16,6 +17,7 @@ import com.arcrobotics.ftclib.command.CommandScheduler;
 import com.arcrobotics.ftclib.command.ConditionalCommand;
 import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.ParallelCommandGroup;
+import com.arcrobotics.ftclib.command.ParallelRaceGroup;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
 import com.pedropathing.algorithm.Foresight;
@@ -30,6 +32,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.autopaths.redpaths.sankalp_red_down_half_tip_park_v2;
+import org.firstinspires.ftc.teamcode.commands.AtPathFraction;
 import org.firstinspires.ftc.teamcode.commands.IntakeUntilFullCommand;
 import org.firstinspires.ftc.teamcode.commands.NudgeCommand;
 import org.firstinspires.ftc.teamcode.commands.PathCommand;
@@ -48,7 +51,7 @@ import java.util.Locale;
  * RED DOWN - HALF TIP + FLOWER + park, V2 LOG (sujal), 2026-12-29. Red Down Half Tip Park with the Red Up V4 flower added:
  *   1 start delay (flywheel spins) -> 2 preload shot at START -> red DOWN hive
  *   -> 3 START -> FLOWER (flower deploy DOWN = servo2 OPEN, turret + hood + flywheel to the flower shot, intake + nudge)
- *   -> 4 FLOWER SHOT from where the robot stopped (deploy UP, wait, shoot -> red DOWN hive) -> 5 park from the flower.
+ *   -> 4 FLOWER SHOT from where the robot stopped (flower deploy still DOWN, wait, shoot -> red DOWN hive) -> 5 park from the flower.
  *   Steps 3-4 only if the preload shot is done before RED_DOWN_V2_FLOWER_LATEST_S (else START -> park, logged).
  * Paths: autopaths/redpaths/sankalp_red_down_half_tip_park_v2. Numbers: GlobalsAuto RED_DOWN_V2_* + AUTO_*
  * (the flower values started as copies of RED_UP_V4_*: same flower spot - tune them here without touching V4).
@@ -185,11 +188,10 @@ public class sankalp_red_down_half_tip_park_autoV2_log extends LinearOpMode {
                                         flowerIntake = new IntakeUntilFullCommand(robot, intakeSS, follower, RED_DOWN_V2_FLOWER_INTAKE_S)
                                 ),
 
-                                //ToDo 3. FLOWER SHOT, right where the robot is (it holds that spot): deploy UP
+                                //ToDo 3. FLOWER SHOT, right where the robot is (it holds that spot): flower deploy stays
                                 //        (turret + hood already set), wait, then shoot -> red DOWN hive
                                 step("4 shoot from flower", () -> safe("intake", () -> logIntake("INTAKE flower", flowerIntake))),
-                                servo2Up(shooterSS),                                                 // flower deploy UP
-                                new WaitCommand((long) (RED_DOWN_V2_SERVO2_UP_WAIT_S * 1000)),
+                                // flower deploy stays DOWN through the shot (goes UP part way into the park path)
                                 new WaitCommand((long) (RED_DOWN_V2_FLOWER_SHOT_WAIT_S * 1000)),   // flower pollen: wait, then shoot
                                 speedThenShoot(robot, intakeSS, shooterSS, AUTO_SPINUP_TIMEOUT_S),
 
@@ -198,7 +200,15 @@ public class sankalp_red_down_half_tip_park_autoV2_log extends LinearOpMode {
                                 new InstantCommand(() -> robot.setHood(GlobalsTeleOp.HOOD_POS)),   // hood back to normal
                                 new ParallelCommandGroup(
                                         pathLeg("park", flowerToPark, new PathCommand(follower, flowerToPark, AUTO_PATH_TIMEOUT_S)),
-                                        stopAll(intakeSS, shooterSS)
+                                        stopAllKeepServo2(intakeSS, shooterSS),              // flower deploy still DOWN
+                                        new SequentialCommandGroup(                          // flower deploy UP only when the robot
+                                                new ParallelRaceGroup(                       // is clear of the flower: this far into
+                                                        new AtPathFraction(follower, RED_DOWN_V2_SERVO2_UP_PARK_AT),   // the park path
+                                                        new WaitCommand((long) (AUTO_PATH_TIMEOUT_S * 1000))),  // (or path timed out)
+                                                servo2Up(shooterSS),
+                                                new InstantCommand(() -> safe("servo2 up", () -> log.event(String.format(Locale.US,
+                                                        "servo2 UP (flower deploy) in the park path at %.0f %%, pose %s",
+                                                        follower.completion() * 100, poseText())))))
                                 )
                         ),
                         new SequentialCommandGroup(
@@ -224,11 +234,11 @@ public class sankalp_red_down_half_tip_park_autoV2_log extends LinearOpMode {
                 poseText(), s.x(), s.y(), Math.toDegrees(s.heading()), p0.distance(s), headingDiffDeg(s.heading(), p0.heading())));
         log.event(String.format(Locale.US, "used: turret preload / flower %.3f / %.3f, shooter preload / flower %.0f / %.0f,"
                         + " hood preload / flower %.3f / %.3f, start delay %.1f s, spin-up timeout %.1f s, path timeout %.1f s,"
-                        + " flower intake %.1f s, flower only before %.1f s, servo2 up wait %.2f s, wait before flower shot %.2f s,"
+                        + " flower intake %.1f s, flower only before %.1f s, servo2 up at %.2f of park, wait before flower shot %.2f s,"
                         + " flower nudge %d x %.1f in (wait %.2f s, step max %.2f s), shoot extra %.2f s",
                 RED_DOWN_V2_TURRET_PRELOAD, RED_DOWN_V2_TURRET_FLOWER, RED_DOWN_V2_SHOOTER_VEL_PRELOAD, RED_DOWN_V2_SHOOTER_VEL_FLOWER,
                 GlobalsTeleOp.HOOD_POS, RED_DOWN_V2_HOOD_FLOWER, RED_DOWN_V2_START_DELAY_S, AUTO_SPINUP_TIMEOUT_S, AUTO_PATH_TIMEOUT_S,
-                RED_DOWN_V2_FLOWER_INTAKE_S, RED_DOWN_V2_FLOWER_LATEST_S, RED_DOWN_V2_SERVO2_UP_WAIT_S, RED_DOWN_V2_FLOWER_SHOT_WAIT_S,
+                RED_DOWN_V2_FLOWER_INTAKE_S, RED_DOWN_V2_FLOWER_LATEST_S, RED_DOWN_V2_SERVO2_UP_PARK_AT, RED_DOWN_V2_FLOWER_SHOT_WAIT_S,
                 RED_DOWN_V2_FLOWER_NUDGE_TIMES, RED_DOWN_V2_FLOWER_NUDGE_BACK_IN, RED_DOWN_V2_FLOWER_NUDGE_WAIT_S,
                 RED_DOWN_V2_FLOWER_NUDGE_STEP_MAX_S, AUTO_SHOOT_EXTRA_S));
         CommandScheduler.getInstance().schedule(auto);
