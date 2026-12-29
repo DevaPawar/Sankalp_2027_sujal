@@ -123,6 +123,40 @@ public class GlobalsAuto {
     public static double RED_DOWN_V2_FLOWER_LATEST_S = 18.5;      // go to the flower only if the preload shot is done before this
                                                                   // (s after START), else straight to park
 
+    // ==================== TIP CAM (vision/TipDetector, "Red Down Half Tip Park V2 CAM LOG", "Tip Cam Tune") ====================
+    // The webcam watches our hive CELL's 4 AprilTags. At INIT (cell LOWERED) it learns how high each tag is (baseline).
+    // After START it says TIPPED when the tags are TIP_CAM_RISE_IN higher than that baseline, for TIP_CAM_CONFIRM_FRAMES
+    // camera frames in a row AND TIP_CAM_CONFIRM_S. Relative to its own baseline -> camera height / angle / lens need not be exact.
+    // Tune everything with the "Tip Cam Tune" OpMode (Test group), then WRITE the values here (Dashboard changes are lost).
+    public static String TIP_CAM_NAME = "Webcam 1";        // robot configuration name of the webcam
+    public static int TIP_CAM_RED_FIRST_TAG = 30;          // red target CELL = tags 30, 31, 32, 33 (check in Tip Cam Tune)
+    public static int TIP_CAM_BLUE_FIRST_TAG = 38;         // blue target CELL = tags 38..41 (for a blue CAM auto later)
+    public static double TIP_CAM_TAG_SIZE_IN = 3.25;       // black square edge of one tag (BIOBUZZ: 3.25 in)
+    public static double TIP_CAM_RISE_IN = 8.0;            // TIPPED = tags this much higher than at INIT (a tip lifts ~20 in)
+    public static int TIP_CAM_CONFIRM_FRAMES = 5;          // ... in this many camera frames in a row
+    public static double TIP_CAM_CONFIRM_S = 0.25;         // ... and for at least this long (no single-frame mistakes)
+    public static double TIP_CAM_AFTER_TIP_WAIT_S = 0.3;   // tip seen -> wait this long (cell settles), then shoot
+    public static double TIP_CAM_LATEST_S = 10.0;          // no tip by this many s after START -> stop waiting
+    public static boolean TIP_CAM_SHOOT_IF_NO_TIP = true;  // ... then: true = shoot anyway + flower + park, false = keep pollen, park
+    // camera picture (Tip Cam Tune: dpad up/down = exposure, left/right = gain, shows the allowed range)
+    public static boolean TIP_CAM_MANUAL_EXPOSURE = true;  // true = fixed exposure + gain below (sharp tags, same every match)
+    public static int TIP_CAM_EXPOSURE_MS = 8;             // short = no motion blur. Lower until tags drop out, then +2
+    public static int TIP_CAM_GAIN = 120;                  // brightness boost: raise if the picture / tags are too dark
+    public static int TIP_CAM_DECIMATION = 1;              // 1 = sees small far tags (slower), 2 = faster but shorter range
+    // which detections count
+    public static double TIP_CAM_MIN_MARGIN = 20;          // tag "decision margin" at least this (real tags ~40-100, junk < 15)
+    public static int TIP_CAM_MAX_HAMMING = 1;             // bit errors allowed (0 = only perfect reads)
+    public static double TIP_CAM_MIN_RANGE_IN = 15, TIP_CAM_MAX_RANGE_IN = 130;   // tag distance must be in this range
+    public static int TIP_CAM_BASE_MIN_FRAMES = 10;        // INIT: a tag needs this many frames to have a baseline
+    // only for the backup check (used when the camera saw NO tags during INIT): absolute tag height
+    public static boolean TIP_CAM_USE_HEIGHT_BACKUP = true;
+    public static double TIP_CAM_HEIGHT_IN = 17.0;         // lens height above the tiles (MEASURE)
+    public static double TIP_CAM_PITCH_DEG = 20.0;         // lens tilted UP from level (MEASURE, Tip Cam Tune shows heights)
+    public static boolean TIP_CAM_UPSIDE_DOWN = true;      // camera mounted upside down (picture rotated 180)
+    public static double TIP_CAM_TIPPED_HEIGHT_IN = 45.0;  // backup: tag centre higher than this above the tiles = TIPPED
+    // lens: 0 = SDK estimate (fine for the baseline check). From a 640x480 calibration: fx, fy, cx, cy in pixels.
+    public static double TIP_CAM_FX = 0, TIP_CAM_FY = 0, TIP_CAM_CX = 0, TIP_CAM_CY = 0;
+
     public static double RED_DOWN_START_DELAY_S = 5;    // wait after START before the first shot (0 = none)
 
     // ==================== RED DOWN SUJAL (half tip CAM, redpaths/sankalp_red_down_half_tip_park_sujal) ====================
