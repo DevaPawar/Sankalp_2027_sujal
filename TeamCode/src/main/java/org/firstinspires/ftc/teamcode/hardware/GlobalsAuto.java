@@ -100,6 +100,26 @@ public class GlobalsAuto {
 
     // ==================== RED DOWN (full tip flower intake + park, half tip park) ====================
     // Start = shoot pose (28.75, 132.75, 90) = red up SHOOT POSE 2 -> shots use RED_UP_TURRET_SHOOT2 + RED_UP_SHOOTER_VEL_SHOOT_POSE_2
+    // RED DOWN HALF TIP PARK V2 LOG (sujal/sankalp_red_down_half_tip_park_autoV2_log): preload shot at START, then the
+    // red up V4 flower (intake + nudge + flower shot from the flower), park. Preload numbers = the half tip park ones
+    // (RED_UP_TURRET_SHOOT2 / RED_UP_SHOOTER_VEL_SHOOT_POSE_2 / RED_DOWN_START_DELAY_S), flower numbers = RED_UP_V4_* copies
+    // (same flower spot). Own variables, so tuning this auto never changes V4 or the old half tip park.
+    public static double RED_DOWN_V2_START_DELAY_S = 5;           // wait after START before the preload shot (0 = none)
+    public static double RED_DOWN_V2_TURRET_PRELOAD = 0.66;       // START (28.75, 132.75, 90) -> red DOWN hive
+    public static double RED_DOWN_V2_SHOOTER_VEL_PRELOAD = 2000;  // ticks/s
+    public static double RED_DOWN_V2_TURRET_FLOWER = 0.578;       // FLOWER (46, 126, 90) -> red DOWN hive (= RED_UP_V4_TURRET_FLOWER)
+    public static double RED_DOWN_V2_HOOD_FLOWER = 0.60;          // flower shot hood (preload: GlobalsTeleOp.HOOD_POS), back at park
+    public static double RED_DOWN_V2_SHOOTER_VEL_FLOWER = 1850;   // ticks/s (= RED_UP_V4_SHOOTER_VEL_FLOWER)
+    public static double RED_DOWN_V2_FLOWER_INTAKE_S = 3.0;       // after ARRIVING at the flower: intake until 1111, at most this long
+    public static int RED_DOWN_V2_FLOWER_NUDGE_TIMES = 2;         // flower nudge: out + in this many times (0 = none)
+    public static double RED_DOWN_V2_FLOWER_NUDGE_BACK_IN = 2.5;  // ... how far it backs out (in)
+    public static double RED_DOWN_V2_FLOWER_NUDGE_WAIT_S = 0.5;   // ... wait after arriving first
+    public static double RED_DOWN_V2_FLOWER_NUDGE_STEP_MAX_S = 0.5; // ... each move at most this long
+    public static double RED_DOWN_V2_SERVO2_UP_WAIT_S = 0.3;      // flower deploy UP before the flower shot
+    public static double RED_DOWN_V2_FLOWER_SHOT_WAIT_S = 1.0;    // then wait this long, then shoot
+    public static double RED_DOWN_V2_FLOWER_LATEST_S = 18.5;      // go to the flower only if the preload shot is done before this
+                                                                  // (s after START), else straight to park
+
     public static double RED_DOWN_START_DELAY_S = 5;    // wait after START before the first shot (0 = none)
 
     // ==================== RED DOWN SUJAL (half tip CAM, redpaths/sankalp_red_down_half_tip_park_sujal) ====================
