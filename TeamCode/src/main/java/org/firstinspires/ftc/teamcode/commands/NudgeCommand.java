@@ -9,12 +9,16 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.DoubleSupplier;
+import java.util.function.IntSupplier;
 
 /*
  * NUDGE (2026-12-26): after a path into pollen, back out a little the way the robot came in and drive in again,
  * so pollen stuck at the intake mouth gets pulled in. The intake keeps running (IntakeUntilFullCommand next to it).
  *
- *   new NudgeCommand(follower, path, intake::wasFull)    run right after the PathCommand of that path
+ *   new NudgeCommand(follower, path, intake::wasFull)    run right after the PathCommand of that path (AUTO_NUDGE_* settings)
+ *   new NudgeCommand(follower, path, full, times, backIn, waitS, stepMaxS)   same, own settings (e.g. the flower: RED_UP_V4_FLOWER_NUDGE_*)
+ *   Settings are read live (Dashboard changes apply on the next run).
  *
  *   1. wait AUTO_NUDGE_WAIT_S holding the path end (pollen often goes in by itself; robot settles)
  *   2. OUT: hold the end pose moved AUTO_NUDGE_BACK_IN back along the direction the path ARRIVED from
@@ -35,6 +39,8 @@ public class NudgeCommand extends CommandBase {
     private final Pose base;          // path end
     private final double backX, backY; // unit vector: back along the arrival direction
     private final BooleanSupplier full;
+    private final IntSupplier times;
+    private final DoubleSupplier backIn, waitS, stepMaxS;
     private final ElapsedTime timer = new ElapsedTime();
 
     private Phase phase;
@@ -42,7 +48,17 @@ public class NudgeCommand extends CommandBase {
     private Pose out;
 
     public NudgeCommand(Follower follower, Path path, BooleanSupplier full) {
+        this(follower, path, full, () -> AUTO_NUDGE_TIMES, () -> AUTO_NUDGE_BACK_IN, () -> AUTO_NUDGE_WAIT_S,
+                () -> AUTO_NUDGE_STEP_MAX_S);
+    }
+
+    public NudgeCommand(Follower follower, Path path, BooleanSupplier full,
+                        IntSupplier times, DoubleSupplier backIn, DoubleSupplier waitS, DoubleSupplier stepMaxS) {
         this.follower = follower;
+        this.times = times;
+        this.backIn = backIn;
+        this.waitS = waitS;
+        this.stepMaxS = stepMaxS;
         this.base = path.endPose();
         this.full = full;
         Pose before = path.get(0.97);                       // a bit before the end -> arrival direction
@@ -59,9 +75,9 @@ public class NudgeCommand extends CommandBase {
 
     @Override
     public void initialize() {
-        out = new Pose(base.x() + backX * AUTO_NUDGE_BACK_IN, base.y() + backY * AUTO_NUDGE_BACK_IN, base.heading());
+        out = outPose();
         done = 0;
-        phase = AUTO_NUDGE_TIMES <= 0 ? Phase.DONE : Phase.WAIT;
+        phase = times.getAsInt() <= 0 ? Phase.DONE : Phase.WAIT;
         follower.hold(base);
         timer.reset();
     }
@@ -75,7 +91,7 @@ public class NudgeCommand extends CommandBase {
         }
         switch (phase) {
             case WAIT:
-                if (timer.seconds() >= AUTO_NUDGE_WAIT_S) go(Phase.OUT, out);
+                if (timer.seconds() >= waitS.getAsDouble()) go(Phase.OUT, out);
                 break;
             case OUT:
                 if (reached(out)) go(Phase.IN, base);
@@ -83,7 +99,7 @@ public class NudgeCommand extends CommandBase {
             case IN:
                 if (reached(base)) {
                     done++;
-                    if (done >= AUTO_NUDGE_TIMES) go(Phase.DONE, base);
+                    if (done >= times.getAsInt()) go(Phase.DONE, base);
                     else go(Phase.OUT, out);
                 }
                 break;
@@ -104,17 +120,24 @@ public class NudgeCommand extends CommandBase {
 
     /** WAIT / OUT / IN / DONE + move count (telemetry, logs). */
     public String status() {
-        return phase + " " + done + "/" + AUTO_NUDGE_TIMES;
+        return phase + " " + done + "/" + times.getAsInt();
     }
 
     /** Where OUT goes (logs / drawing). */
     public Pose outPose() {
-        return new Pose(base.x() + backX * AUTO_NUDGE_BACK_IN, base.y() + backY * AUTO_NUDGE_BACK_IN, base.heading());
+        double b = backIn.getAsDouble();
+        return new Pose(base.x() + backX * b, base.y() + backY * b, base.heading());
     }
+
+    /** Settings in use (logs). */
+    public int times()       { return times.getAsInt(); }
+    public double backIn()   { return backIn.getAsDouble(); }
+    public double waitS()    { return waitS.getAsDouble(); }
+    public double stepMaxS() { return stepMaxS.getAsDouble(); }
 
     private boolean reached(Pose p) {
         Pose r = follower.pose();
-        return Math.hypot(p.x() - r.x(), p.y() - r.y()) < REACHED_IN || timer.seconds() >= AUTO_NUDGE_STEP_MAX_S;
+        return Math.hypot(p.x() - r.x(), p.y() - r.y()) < REACHED_IN || timer.seconds() >= stepMaxS.getAsDouble();
     }
 
     private void go(Phase next, Pose hold) {

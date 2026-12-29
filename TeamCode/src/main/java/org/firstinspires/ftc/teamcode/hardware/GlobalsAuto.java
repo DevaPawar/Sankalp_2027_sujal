@@ -58,6 +58,12 @@ public class GlobalsAuto {
     public static double RED_UP_V4_SERVO2_UP_WAIT_S = 0.3;        // flower deploy UP before shot 3, give the servo this long
     public static double RED_UP_V4_FLOWER_LATEST_S = 18.5;        // go to the flower only if shot 2 is done before this (s after START),
                                                                   // else straight to park
+    // FLOWER NUDGE (after the to-flower path, intake running): back straight down off the flower this far, then in again
+    // (pushes the flower pollen into the intake). Stops at once when all 4 beams are broken. Max time = WAIT + 2*STEP*TIMES.
+    public static int RED_UP_V4_FLOWER_NUDGE_TIMES = 2;           // out + in this many times (0 = no flower nudge)
+    public static double RED_UP_V4_FLOWER_NUDGE_BACK_IN = 2.5;    // ... how far it backs out (in). Keep it small: 2-4
+    public static double RED_UP_V4_FLOWER_NUDGE_WAIT_S = 0.5;     // ... wait this long after arriving first (pollen often goes in by itself)
+    public static double RED_UP_V4_FLOWER_NUDGE_STEP_MAX_S = 0.5; // ... each move (out / in) at most this long
     public static double RED_UP_V4_PRELOAD_DELAY_S = 0.5;         // preload shot: after the flywheel is at speed, wait this long, then shoot
     public static double RED_UP_V4_SHOT_WAIT_S = 0.5;             // before shot 2: robot stopped, wait this long, then shoot
     public static double RED_UP_V4_FLOWER_SHOT_WAIT_S = 1.0;      // before shot 3 (flower): after the intake + straightening + deploy UP,

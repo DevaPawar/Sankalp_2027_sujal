@@ -167,7 +167,7 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
                 new ParallelCommandGroup(
                         new SequentialCommandGroup(
                                 pathLeg("yellow", toGarden, new PathCommand(follower, toGarden, AUTO_PATH_TIMEOUT_S)),
-                                nudgeLeg(new NudgeCommand(follower, toGarden, () -> gardenIntake.wasFull()))   // stuck pollen
+                                nudgeLeg("nudge", new NudgeCommand(follower, toGarden, () -> gardenIntake.wasFull()))   // stuck pollen
                         ),
                         gardenIntake = new IntakeUntilFullCommand(robot, intakeSS, follower, AUTO_GARDEN_INTAKE_S)
                 ),
@@ -203,7 +203,14 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
                                 turret(robot, RED_UP_V4_TURRET_FLOWER),                      // turret to the shot 3 aim NOW (moves while
                                                                                              // driving to the flower + intaking, not after)
                                 new ParallelCommandGroup(
-                                        pathLeg("to-flower", toFlower, new PathCommand(follower, toFlower, AUTO_PATH_TIMEOUT_S)),
+                                        new SequentialCommandGroup(
+                                                pathLeg("to-flower", toFlower, new PathCommand(follower, toFlower, AUTO_PATH_TIMEOUT_S)),
+                                                // flower nudge: back straight down off the flower + in again, RED_UP_V4_FLOWER_NUDGE_TIMES
+                                                // times, stops as soon as all 4 beams are broken (pollen stuck at the intake mouth)
+                                                nudgeLeg("flower-nudge", new NudgeCommand(follower, toFlower, () -> flowerIntake.wasFull(),
+                                                        () -> RED_UP_V4_FLOWER_NUDGE_TIMES, () -> RED_UP_V4_FLOWER_NUDGE_BACK_IN,
+                                                        () -> RED_UP_V4_FLOWER_NUDGE_WAIT_S, () -> RED_UP_V4_FLOWER_NUDGE_STEP_MAX_S))
+                                        ),
                                         // intake + feeder ON, stops when all 4 beams are broken, else RED_UP_V4_FLOWER_INTAKE_S after ARRIVING
                                         flowerIntake = new IntakeUntilFullCommand(robot, intakeSS, follower, RED_UP_V4_FLOWER_INTAKE_S)
                                 ),
@@ -336,20 +343,20 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
         }));
     }
 
-    /** The garden nudge (NudgeCommand), with START / END lines (the per-loop rows show the moves: tgt_x/y = hold pose). */
-    private LoggedCommand nudgeLeg(NudgeCommand cmd) {
-        return new LoggedCommand(cmd, () -> safe("nudge start", () -> {
-            leg = "nudge";
+    /** A nudge (NudgeCommand), with START / END lines (the per-loop rows show the moves: tgt_x/y = hold pose). */
+    private LoggedCommand nudgeLeg(String name, NudgeCommand cmd) {
+        return new LoggedCommand(cmd, () -> safe(name + " start", () -> {
+            leg = name;
             legTimer.reset();
             Pose o = cmd.outPose();
-            log.event(String.format(Locale.US, "LEG nudge START at %.2f s: pose %s | out to (%.2f, %.2f) = %.1f in back, %d time(s),"
+            log.event(String.format(Locale.US, "LEG %s START at %.2f s: pose %s | out to (%.2f, %.2f) = %.1f in back, %d time(s),"
                             + " wait %.2f s, step max %.2f s | beams %s",
-                    matchTimer.seconds(), poseText(), o.x(), o.y(), AUTO_NUDGE_BACK_IN, AUTO_NUDGE_TIMES,
-                    AUTO_NUDGE_WAIT_S, AUTO_NUDGE_STEP_MAX_S, beams()));
-        }), interrupted -> safe("nudge end", () -> {
-            log.event(String.format(Locale.US, "LEG nudge END after %.2f s (%s, %s): pose %s | beams %s",
-                    legTimer.seconds(), interrupted ? "INTERRUPTED" : "done", cmd.status(), poseText(), beams()));
-            leg = "nudge-end";
+                    name, matchTimer.seconds(), poseText(), o.x(), o.y(), cmd.backIn(), cmd.times(),
+                    cmd.waitS(), cmd.stepMaxS(), beams()));
+        }), interrupted -> safe(name + " end", () -> {
+            log.event(String.format(Locale.US, "LEG %s END after %.2f s (%s, %s): pose %s | beams %s",
+                    name, legTimer.seconds(), interrupted ? "INTERRUPTED" : "done", cmd.status(), poseText(), beams()));
+            leg = name + "-end";
         }));
     }
 
