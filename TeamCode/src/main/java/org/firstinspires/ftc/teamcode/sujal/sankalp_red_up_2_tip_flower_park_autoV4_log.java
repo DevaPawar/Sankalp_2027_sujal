@@ -127,6 +127,7 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
 
             telemetry.addLine("RED UP 2 TIP FLOWER PARK V4 LOG - robot at START (40.75, 8.75) facing DOWN (270)");
             telemetry.addData("Turret shoot 1 / 2 / flower", "%.3f / %.3f / %.3f", RED_UP_V4_TURRET_SHOOT1, RED_UP_V4_TURRET_SHOOT2, RED_UP_V4_TURRET_FLOWER);
+            telemetry.addData("Hood shots 1-2 / flower", "%.3f / %.3f", GlobalsTeleOp.HOOD_POS, RED_UP_V4_HOOD_FLOWER);
             telemetry.addData("Shooter 1 / 2 / flower", "%.0f / %.0f / %.0f ticks/s", RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_1, RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_2, RED_UP_V4_SHOOTER_VEL_FLOWER);
             telemetry.addData("Beams b1-b4", beams() + "   (4 preloads -> 1111)");
             telemetry.addData("Pose", poseText());
@@ -203,6 +204,11 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
                                 shooterSS.velocityCommand(RED_UP_V4_SHOOTER_VEL_FLOWER),     // flywheel to the shot 3 speed while driving
                                 turret(robot, RED_UP_V4_TURRET_FLOWER),                      // turret to the shot 3 aim NOW (moves while
                                                                                              // driving to the flower + intaking, not after)
+                                new InstantCommand(() -> {                                   // hood to the shot 3 angle NOW (shots 1 + 2 use
+                                    robot.setHood(RED_UP_V4_HOOD_FLOWER);                    // HOOD_POS), moves while driving
+                                    safe("hood", () -> log.event(String.format(Locale.US, "hood %.3f -> %.3f (shot 3)",
+                                            GlobalsTeleOp.HOOD_POS, RED_UP_V4_HOOD_FLOWER)));
+                                }),
                                 new ParallelCommandGroup(
                                         new SequentialCommandGroup(
                                                 pathLeg("to-flower", toFlower, new PathCommand(follower, toFlower, AUTO_PATH_TIMEOUT_S)),
@@ -226,6 +232,7 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
 
                                 //ToDo 6. PARK from the flower (backs straight down off it first), everything off
                                 step("7 park"),
+                                new InstantCommand(() -> robot.setHood(GlobalsTeleOp.HOOD_POS)),   // hood back to normal
                                 new ParallelCommandGroup(
                                         pathLeg("park", flowerToPark, new PathCommand(follower, flowerToPark, AUTO_PATH_TIMEOUT_S)),
                                         stopAll(intakeSS, shooterSS)

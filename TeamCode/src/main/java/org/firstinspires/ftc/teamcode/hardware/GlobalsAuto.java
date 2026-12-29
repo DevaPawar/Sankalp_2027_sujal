@@ -50,6 +50,9 @@ public class GlobalsAuto {
     // -> red DOWN hive (nearest), ~38.4 in. COMPUTED for (46.25, 125.75, 90). The robot often stands 3-4 deg twisted there
     // (logs) = ~0.014 more. If it shoots to one side: right of the hive -> lower, left -> higher.
     public static double RED_UP_V4_TURRET_FLOWER = 0.578;
+    public static double RED_UP_V4_HOOD_FLOWER = 0.60;            // shot 3 hood (shots 1 + 2 + TeleOp: GlobalsTeleOp.HOOD_POS 0.55).
+                                                                  // Set when leaving for the flower, back to HOOD_POS at park.
+                                                                  // CHECK THE DIRECTION: if the hood went DOWN, use 0.50 instead.
     public static double RED_UP_V4_SHOOTER_VEL_FLOWER = 1850;     // ticks/s, START VALUE (closer than shot 1 / 2: 38 in) - tune
     public static double RED_UP_V4_TO_FLOWER_TIMEOUT_S = 2.5;     // shoot -> flower path is cut off after this (it gets close in ~1.6 s;
                                                                   // was AUTO_PATH_TIMEOUT_S 4 s and it ALWAYS ran into it, pushing)
