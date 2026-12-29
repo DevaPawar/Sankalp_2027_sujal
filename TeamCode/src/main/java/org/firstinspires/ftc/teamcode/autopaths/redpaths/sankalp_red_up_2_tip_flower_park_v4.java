@@ -27,7 +27,7 @@ public class sankalp_red_up_2_tip_flower_park_v4 {
     public static final Pose GARDEN         = DEG.of( 5.75,   8.75, 270);
     public static final Pose MID            = DEG.of(23.00,  63.57, 270);   // end of gardenToShoot, the robot stops here
     public static final Pose SHOOT          = DEG.of(28.00, 127.00,  90);   // shoot pose 2 (garden pollen)
-    public static final Pose FLOWER         = DEG.of(46.25, 126.00,  90);   // flower pickup + SHOT 3 (front into the flower)
+    public static final Pose FLOWER         = DEG.of(46.00, 126.00,  90);   // flower pickup + SHOT 3 (front into the flower)
     public static final Pose PARK           = DEG.of( 8.00, 120.00,  90);
 
     // Bezier control points (heading not used)
