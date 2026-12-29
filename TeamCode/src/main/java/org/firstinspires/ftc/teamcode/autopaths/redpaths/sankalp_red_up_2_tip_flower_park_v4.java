@@ -26,11 +26,12 @@ public class sankalp_red_up_2_tip_flower_park_v4 {
     public static final Pose START          = DEG.of(40.75,   8.75, 270);   // = shoot pose 1 (preloads -> red UP hive)
     public static final Pose GARDEN         = DEG.of( 5.75,   8.75, 270);
     public static final Pose MID            = DEG.of(23.00,  63.57, 270);   // end of gardenToShoot, the robot stops here
-    public static final Pose SHOOT          = DEG.of(27.00, 127.00,  90);   // shoot pose 2 (garden pollen)
+    public static final Pose SHOOT          = DEG.of(28.00, 127.00,  90);   // shoot pose 2 (garden pollen)
     public static final Pose FLOWER         = DEG.of(46.25, 126.00,  90);   // flower pickup + SHOT 3 (front into the flower)
     public static final Pose PARK           = DEG.of( 8.00, 120.00,  90);
 
     // Bezier control points (heading not used)
+
     public static final Pose GARDEN_CONTROL = DEG.of(24.81,  40.51, 0);   // start  -> garden
     public static final Pose MID_CONTROL    = DEG.of(23.72,  40.48, 0);   // garden -> mid
     public static final Pose FLOWER_CONTROL = DEG.of(45.75, 110.75, 0);   // shoot -> flower
