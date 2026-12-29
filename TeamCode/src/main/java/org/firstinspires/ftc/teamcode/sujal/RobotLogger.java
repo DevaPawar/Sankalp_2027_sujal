@@ -38,6 +38,11 @@ public class RobotLogger {
 
     public static final File FOLDER = new File(AppUtil.ROOT_FOLDER, "robotlogs");
 
+    /** At most this many logs stay on the Control Hub: when a new log starts (INIT, never in the loop), the oldest
+     *  ones are deleted. Safety net only - tools/get_logs.ps1 copies every log to the laptop and then leaves just
+     *  the newest one on the hub. Keep >= 2 so a run you did not copy yet survives the next INIT. 0 = never delete. */
+    public static int MAX_FILES_ON_HUB = 10;
+
     private static final int CAPACITY = 4096;      // rows the writer may be behind (~40 s at 100 Hz)
     private static final long FLUSH_MS = 500;      // file flushed this often: a crash loses at most ~0.5 s
     private static final long IDLE_SLEEP_MS = 10;  // writer sleep when there is nothing to write
@@ -120,6 +125,7 @@ public class RobotLogger {
         try {
             //noinspection ResultOfMethodCallIgnored
             FOLDER.mkdirs();
+            pruneOldLogs();
             out = new BufferedWriter(new FileWriter(new File(FOLDER, fileName)));
             StringBuilder h = new StringBuilder("H,ms");
             for (Column c : cols) h.append(',').append(c.name);
@@ -439,5 +445,21 @@ public class RobotLogger {
 
     private static boolean same(String a, String b) {
         return a == null ? b == null : a.equals(b);
+    }
+
+    /** Delete the oldest .csv logs so that, with the new one, at most MAX_FILES_ON_HUB stay. Never throws. */
+    private static void pruneOldLogs() {
+        if (MAX_FILES_ON_HUB <= 0) return;
+        try {
+            File[] files = FOLDER.listFiles((dir, n) -> n.endsWith(".csv"));
+            if (files == null || files.length < MAX_FILES_ON_HUB) return;
+            java.util.Arrays.sort(files, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));   // oldest first
+            for (int k = 0; k <= files.length - MAX_FILES_ON_HUB; k++) {
+                //noinspection ResultOfMethodCallIgnored
+                files[k].delete();
+            }
+        } catch (Exception ignored) {
+            // logging must never stop an OpMode
+        }
     }
 }
