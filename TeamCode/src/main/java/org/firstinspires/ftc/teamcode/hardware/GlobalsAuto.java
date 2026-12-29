@@ -109,7 +109,7 @@ public class GlobalsAuto {
     public static double RED_DOWN_V2_SHOOTER_VEL_PRELOAD = 2000;  // ticks/s
     public static double RED_DOWN_V2_TURRET_FLOWER = 0.578;       // FLOWER (46, 126, 90) -> red DOWN hive (= RED_UP_V4_TURRET_FLOWER)
     public static double RED_DOWN_V2_HOOD_FLOWER = 0.60;          // flower shot hood (preload: GlobalsTeleOp.HOOD_POS), back at park
-    public static double RED_DOWN_V2_SHOOTER_VEL_FLOWER = 1850;   // ticks/s (= RED_UP_V4_SHOOTER_VEL_FLOWER)
+    public static double RED_DOWN_V2_SHOOTER_VEL_FLOWER = 1900;   // ticks/s (= RED_UP_V4_SHOOTER_VEL_FLOWER)
     public static double RED_DOWN_V2_FLOWER_INTAKE_S = 3.0;       // after ARRIVING at the flower: intake until 1111, at most this long
     public static int RED_DOWN_V2_FLOWER_NUDGE_TIMES = 2;         // flower nudge: out + in this many times (0 = none)
     public static double RED_DOWN_V2_FLOWER_NUDGE_BACK_IN = 2.5;  // ... how far it backs out (in)
