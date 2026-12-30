@@ -83,9 +83,9 @@ public class GlobalsAuto {
     // BLUE UP V4 (sujal/sankalp_blue_up_2_tip_flower_park_autoV4_log) = copy of the RED_UP_V4_* values (field turned 180 deg:
     // same distances + angles to the hive -> same turret / shooter / hood / times). Fine-tune blue here.
     public static double BLUE_UP_V4_TURRET_SHOOT1 = 0.42;
-    public static double BLUE_UP_V4_SHOOTER_VEL_SHOOT_POSE_1 = 2000;
+    public static double BLUE_UP_V4_SHOOTER_VEL_SHOOT_POSE_1 = 1920;
     public static double BLUE_UP_V4_TURRET_SHOOT2 = 0.661;
-    public static double BLUE_UP_V4_SHOOTER_VEL_SHOOT_POSE_2 = 1950;
+    public static double BLUE_UP_V4_SHOOTER_VEL_SHOOT_POSE_2 = 1920;
     public static double BLUE_UP_V4_TURRET_FLOWER = 0.578;
     public static double BLUE_UP_V4_HOOD_FLOWER = 0.60;
     public static double BLUE_UP_V4_SHOOTER_VEL_FLOWER = 1850;
@@ -99,7 +99,7 @@ public class GlobalsAuto {
     public static double BLUE_UP_V4_FLOWER_NUDGE_WAIT_S = 0.5;
     public static double BLUE_UP_V4_FLOWER_NUDGE_STEP_MAX_S = 0.5;
     public static double BLUE_UP_V4_PRELOAD_DELAY_S = 0.5;
-    public static double BLUE_UP_V4_PRELOAD_READY_TOL = 30; // PRELOAD shot only: flywheel "at speed" within this (ticks/s)
+    public static double BLUE_UP_V4_PRELOAD_READY_TOL = 15; // PRELOAD shot only: flywheel "at speed" within this (ticks/s)
     public static double BLUE_UP_V4_SHOT2_READY_TOL = 40;
     public static double BLUE_UP_V4_SHOT_WAIT_S = 0.5;
     public static double BLUE_UP_V4_FLOWER_SHOT_WAIT_S = 1.0;
@@ -137,7 +137,7 @@ public class GlobalsAuto {
     // Tip camera: GlobalsAuto TIP_CAM_* (shared), blue cell tags TIP_CAM_BLUE_FIRST_TAG.
     public static double BLUE_DOWN_V2_START_DELAY_S = 5;
     public static double BLUE_DOWN_V2_TURRET_PRELOAD = 0.66;
-    public static double BLUE_DOWN_V2_SHOOTER_VEL_PRELOAD = 2000;
+    public static double BLUE_DOWN_V2_SHOOTER_VEL_PRELOAD = 1950;
     public static double BLUE_DOWN_V2_TURRET_FLOWER = 0.578;
     public static double BLUE_DOWN_V2_HOOD_FLOWER = 0.60;
     public static double BLUE_DOWN_V2_SHOOTER_VEL_FLOWER = 1900;
