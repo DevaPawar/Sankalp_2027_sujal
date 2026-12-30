@@ -53,7 +53,7 @@ public class GlobalsAuto {
     public static double RED_UP_V4_HOOD_FLOWER = 0.60;            // shot 3 hood (shots 1 + 2 + TeleOp: GlobalsTeleOp.HOOD_POS 0.55).
                                                                   // Set when leaving for the flower, back to HOOD_POS at park.
                                                                   // CHECK THE DIRECTION: if the hood went DOWN, use 0.50 instead.
-    public static double RED_UP_V4_SHOOTER_VEL_FLOWER = 1850;     // ticks/s, START VALUE (closer than shot 1 / 2: 38 in) - tune
+    public static double RED_UP_V4_SHOOTER_VEL_FLOWER = 1900;     // ticks/s, START VALUE (closer than shot 1 / 2: 38 in) - tune
     public static double RED_UP_V4_TO_FLOWER_TIMEOUT_S = 2.5;     // shoot -> flower path is cut off after this (it gets close in ~1.6 s;
                                                                   // was AUTO_PATH_TIMEOUT_S 4 s and it ALWAYS ran into it, pushing)
     public static double RED_UP_V4_FLOWER_INTAKE_S = 3.0;         // flower: after ARRIVING intake until all 4 beams, at most this long
@@ -76,6 +76,8 @@ public class GlobalsAuto {
     public static double RED_UP_V4_FLOWER_SHOT_WAIT_S = 1.0;      // before shot 3 (flower): after the intake + straightening + deploy UP,
                                                                   // wait this long, then shoot (the shot itself feeds SLOW until the beams
                                                                   // are clear + CLEAR_S + AUTO_SHOOT_EXTRA_S 2 s: late pollen go out too)
+    public static double RED_UP_V4_FLOWER_SHOT_READY_TOL = 40;    // shot 3 (flower) only: flywheel counts as "at speed" within this
+                                                                  // (ticks/s), same as RED_DOWN_V2_SHOT_READY_TOL
 
     // BLUE UP V4 (sujal/sankalp_blue_up_2_tip_flower_park_autoV4_log) = copy of the RED_UP_V4_* values (field turned 180 deg:
     // same distances + angles to the hive -> same turret / shooter / hood / times). Fine-tune blue here.
