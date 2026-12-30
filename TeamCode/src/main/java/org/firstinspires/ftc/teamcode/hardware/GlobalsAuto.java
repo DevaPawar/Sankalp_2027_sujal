@@ -106,7 +106,7 @@ public class GlobalsAuto {
     // red up V4 flower (intake + nudge + flower shot from the flower), park. Preload numbers = the half tip park ones
     // (RED_UP_TURRET_SHOOT2 / RED_UP_SHOOTER_VEL_SHOOT_POSE_2 / RED_DOWN_START_DELAY_S), flower numbers = RED_UP_V4_* copies
     // (same flower spot). Own variables, so tuning this auto never changes V4 or the old half tip park.
-    public static double RED_DOWN_V2_START_DELAY_S = 5;           // wait after START before the preload shot (0 = none)
+    public static double RED_DOWN_V2_START_DELAY_S = 4;           // wait after START before the preload shot (0 = none)
     public static double RED_DOWN_V2_TURRET_PRELOAD = 0.66;       // START (28.75, 132.75, 90) -> red DOWN hive
     public static double RED_DOWN_V2_SHOOTER_VEL_PRELOAD = 2000;  // ticks/s
     public static double RED_DOWN_V2_TURRET_FLOWER = 0.578;       // FLOWER (46, 126, 90) -> red DOWN hive (= RED_UP_V4_TURRET_FLOWER)
@@ -120,6 +120,8 @@ public class GlobalsAuto {
     public static double RED_DOWN_V2_SERVO2_UP_PARK_AT = 0.4;    // flower deploy stays DOWN through the flower shot, goes UP when
                                                                   // the park path is this far done (0.4 = ~5 in back + ~6 in left of the flower)
     public static double RED_DOWN_V2_FLOWER_SHOT_WAIT_S = 1.0;    // then wait this long, then shoot
+    public static double RED_DOWN_V2_SHOT_READY_TOL = 40;         // flower shot only: flywheel counts as "at speed" within this
+                                                                  // (ticks/s; it holds ~30-40 above target, SHOOTER_READY_TOL 15 never passes)
     public static double RED_DOWN_V2_FLOWER_LATEST_S = 18.5;      // go to the flower only if the preload shot is done before this
                                                                   // (s after START), else straight to park
 
@@ -207,7 +209,7 @@ public class GlobalsAuto {
     // ==================== ALL AUTOS ====================
     public static double AUTO_SHOOT_EXTRA_S = 0.7;      // shot: after all 4 beams are clear, keep flap OPEN + feeding SLOW this long
                                                          // (pushes a 4th pollen stuck between feeder and shooter), then OFF + flap CLOSE
-    public static double AUTO_SPINUP_TIMEOUT_S = 2.0;    // wait for flywheel speed, shoot anyway after this long
+    public static double AUTO_SPINUP_TIMEOUT_S = 0.5;    // wait for flywheel speed, shoot anyway after this long
     public static double AUTO_GARDEN_INTAKE_S = 4.0;     // garden: after ARRIVING keep intaking until all 4 beams, at most this long
     public static double AUTO_FLOWER_INTAKE_S = 4.0;     // flower: after ARRIVING keep intaking until all 4 beams, at most this long
     public static double AUTO_SERVO2_UP_AT = 0.5;        // flower -> shoot: servo2 CLOSE (up) at this path fraction
