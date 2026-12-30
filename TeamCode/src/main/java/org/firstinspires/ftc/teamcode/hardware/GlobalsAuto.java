@@ -69,7 +69,7 @@ public class GlobalsAuto {
     public static double RED_UP_V4_FLOWER_NUDGE_WAIT_S = 0.5;     // ... wait this long after arriving first (pollen often goes in by itself)
     public static double RED_UP_V4_FLOWER_NUDGE_STEP_MAX_S = 0.5; // ... each move (out / in) at most this long
     public static double RED_UP_V4_PRELOAD_DELAY_S = 0.5;         // preload shot: after the flywheel is at speed, wait this long, then shoot
-    public static double RED_UP_V4_PRELOAD_READY_TOL = 15;  // PRELOAD shot only: flywheel "at speed" within this (ticks/s)
+    public static double RED_UP_V4_PRELOAD_READY_TOL = 30;  // PRELOAD shot only: flywheel "at speed" within this (ticks/s)
     public static double RED_UP_V4_SHOT2_READY_TOL = 40;          // shot 2 only: flywheel counts as "at speed" within this (ticks/s).
                                                                   // It holds ~30-40 above target (1950 -> 1980), so 15 never passed and
                                                                   // it always waited the full 2 s. Other shots + TeleOp: SHOOTER_READY_TOL
@@ -99,7 +99,7 @@ public class GlobalsAuto {
     public static double BLUE_UP_V4_FLOWER_NUDGE_WAIT_S = 0.5;
     public static double BLUE_UP_V4_FLOWER_NUDGE_STEP_MAX_S = 0.5;
     public static double BLUE_UP_V4_PRELOAD_DELAY_S = 0.5;
-    public static double BLUE_UP_V4_PRELOAD_READY_TOL = 15; // PRELOAD shot only: flywheel "at speed" within this (ticks/s)
+    public static double BLUE_UP_V4_PRELOAD_READY_TOL = 30; // PRELOAD shot only: flywheel "at speed" within this (ticks/s)
     public static double BLUE_UP_V4_SHOT2_READY_TOL = 40;
     public static double BLUE_UP_V4_SHOT_WAIT_S = 0.5;
     public static double BLUE_UP_V4_FLOWER_SHOT_WAIT_S = 1.0;
@@ -125,7 +125,7 @@ public class GlobalsAuto {
     public static double RED_DOWN_V2_SERVO2_UP_PARK_AT = 0.4;    // flower deploy stays DOWN through the flower shot, goes UP when
                                                                   // the park path is this far done (0.4 = ~5 in back + ~6 in left of the flower)
     public static double RED_DOWN_V2_FLOWER_SHOT_WAIT_S = 1.0;    // then wait this long, then shoot
-    public static double RED_DOWN_V2_PRELOAD_READY_TOL = 15; // PRELOAD shot only: flywheel "at speed" within this (ticks/s)
+    public static double RED_DOWN_V2_PRELOAD_READY_TOL = 30; // PRELOAD shot only: flywheel "at speed" within this (ticks/s)
     public static double RED_DOWN_V2_SHOT_READY_TOL = 40;         // flower shot only: flywheel counts as "at speed" within this
                                                                   // (ticks/s; it holds ~30-40 above target, SHOOTER_READY_TOL 15 never passes)
     public static double RED_DOWN_V2_FLOWER_LATEST_S = 18.5;      // go to the flower only if the preload shot is done before this
@@ -148,7 +148,7 @@ public class GlobalsAuto {
     public static double BLUE_DOWN_V2_FLOWER_NUDGE_STEP_MAX_S = 0.9;
     public static double BLUE_DOWN_V2_SERVO2_UP_PARK_AT = 0.4;
     public static double BLUE_DOWN_V2_FLOWER_SHOT_WAIT_S = 1.0;
-    public static double BLUE_DOWN_V2_PRELOAD_READY_TOL = 15; // PRELOAD shot only: flywheel "at speed" within this (ticks/s)
+    public static double BLUE_DOWN_V2_PRELOAD_READY_TOL = 30; // PRELOAD shot only: flywheel "at speed" within this (ticks/s)
     public static double BLUE_DOWN_V2_SHOT_READY_TOL = 40;
     public static double BLUE_DOWN_V2_FLOWER_LATEST_S = 18.5;
 
