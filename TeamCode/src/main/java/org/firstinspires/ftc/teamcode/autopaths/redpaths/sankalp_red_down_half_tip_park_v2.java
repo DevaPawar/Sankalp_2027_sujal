@@ -20,7 +20,7 @@ public class sankalp_red_down_half_tip_park_v2 {
 
     // Poses
     public static final Pose START          = DEG.of(28.75, 132.75, 90);   // = shoot pose 1 (front against the top wall)
-    public static final Pose FLOWER         = DEG.of(46.00, 126.00, 90);   // = red up V4 FLOWER: pickup + flower shot
+    public static final Pose FLOWER         = DEG.of(46.00, 127.00, 90);   // = red up V4 FLOWER: pickup + flower shot
     public static final Pose PARK           = DEG.of( 8.00, 125.00, 90);   // = half tip park
 
     // Bezier control points (heading not used)

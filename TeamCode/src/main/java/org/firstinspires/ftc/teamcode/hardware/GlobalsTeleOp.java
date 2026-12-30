@@ -86,7 +86,7 @@ public class GlobalsTeleOp {
     // ==================== SERVOS ====================
     public static double FLAP_OPEN = 0.5;     // pollen can pass into the shooter
     public static double FLAP_CLOSE = 0.85;   // feeder blocked
-    public static double SERVO2_OPEN = 0.835;
+    public static double SERVO2_OPEN = 0.88;
     public static double SERVO2_CLOSE = 0.13;
     public static double HOOD_POS = 0.55;
     public static double HOOD2_TRIM = 0.0;
