@@ -154,8 +154,8 @@ public class GlobalsAuto {
     public static boolean TIP_CAM_USE_HEIGHT_BACKUP = true;
     public static double TIP_CAM_HEIGHT_IN = 17.0;         // lens height above the tiles (MEASURE)
     public static double TIP_CAM_PITCH_DEG = 20.0;         // lens tilted UP from level (MEASURE, Tip Cam Tune shows heights)
-    public static boolean TIP_CAM_UPSIDE_DOWN = true;      // camera mounted upside down (picture rotated 180)
-    public static double TIP_CAM_TIPPED_HEIGHT_IN = 45.0;  // backup: tag centre higher than this above the tiles = TIPPED
+    public static boolean TIP_CAM_UPSIDE_DOWN = false;      // camera mounted upside down (picture rotated 180)
+    public static double TIP_CAM_TIPPED_HEIGHT_IN = 5.0;  // backup: tag centre higher than this above the tiles = TIPPED
     // lens: 0 = SDK estimate (fine for the baseline check). From a 640x480 calibration: fx, fy, cx, cy in pixels.
     public static double TIP_CAM_FX = 0, TIP_CAM_FY = 0, TIP_CAM_CX = 0, TIP_CAM_CY = 0;
 
