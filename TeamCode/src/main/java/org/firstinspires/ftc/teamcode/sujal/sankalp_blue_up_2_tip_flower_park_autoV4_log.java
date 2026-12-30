@@ -231,7 +231,8 @@ public class sankalp_blue_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
                                 step("6 shoot from flower", () -> safe("intake", () -> logIntake("INTAKE flower", flowerIntake))),
                                 // flower deploy stays DOWN through the shot (goes UP part way into the park path)
                                 new WaitCommand((long) (BLUE_UP_V4_FLOWER_SHOT_WAIT_S * 1000)),   // flower pollen: wait, then shoot
-                                speedThenShoot(robot, intakeSS, shooterSS, AUTO_SPINUP_TIMEOUT_S),
+                                // shot 3 counts as "at speed" within BLUE_UP_V4_FLOWER_SHOT_READY_TOL (own value, not SHOOTER_READY_TOL)
+                                speedThenShoot(robot, intakeSS, shooterSS, AUTO_SPINUP_TIMEOUT_S, () -> BLUE_UP_V4_FLOWER_SHOT_READY_TOL),
 
                                 //ToDo 6. PARK from the flower (backs straight down off it first), everything off
                                 step("7 park"),
@@ -280,6 +281,8 @@ public class sankalp_blue_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
                 AUTO_GARDEN_INTAKE_S, BLUE_UP_V4_FLOWER_INTAKE_S, BLUE_UP_V4_FLOWER_LATEST_S,
                 BLUE_UP_V4_SERVO2_UP_PARK_AT, BLUE_UP_V4_SHOT_WAIT_S, BLUE_UP_V4_FLOWER_SHOT_WAIT_S,
                 AUTO_TURN_TOLERANCE_DEG, AUTO_TURN_TIMEOUT_S, AUTO_SHOOT_EXTRA_S));
+        log.event(String.format(Locale.US, "used: ready tolerance shot 2 +-%.0f, shot 3 (flower) +-%.0f ticks/s",
+                BLUE_UP_V4_SHOT2_READY_TOL, BLUE_UP_V4_FLOWER_SHOT_READY_TOL));
         CommandScheduler.getInstance().schedule(auto);
 
         // ==================== RUN LOOP ====================

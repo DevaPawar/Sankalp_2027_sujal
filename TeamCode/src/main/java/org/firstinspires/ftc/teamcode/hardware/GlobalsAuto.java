@@ -101,6 +101,7 @@ public class GlobalsAuto {
     public static double BLUE_UP_V4_SHOT2_READY_TOL = 40;
     public static double BLUE_UP_V4_SHOT_WAIT_S = 0.5;
     public static double BLUE_UP_V4_FLOWER_SHOT_WAIT_S = 1.0;
+    public static double BLUE_UP_V4_FLOWER_SHOT_READY_TOL = 40;   // shot 3 (flower) only: "at speed" within this (ticks/s), as red V4
 
     // ==================== RED DOWN (full tip flower intake + park, half tip park) ====================
     // Start = shoot pose (28.75, 132.75, 90) = red up SHOOT POSE 2 -> shots use RED_UP_TURRET_SHOOT2 + RED_UP_SHOOTER_VEL_SHOOT_POSE_2
@@ -126,6 +127,26 @@ public class GlobalsAuto {
                                                                   // (ticks/s; it holds ~30-40 above target, SHOOTER_READY_TOL 15 never passes)
     public static double RED_DOWN_V2_FLOWER_LATEST_S = 18.5;      // go to the flower only if the preload shot is done before this
                                                                   // (s after START), else straight to park
+
+    // ==================== BLUE DOWN HALF TIP PARK V2 CAM LOG (sujal/sankalp_blue_down_half_tip_park_autoV2_cam_log) ====================
+    // = Red Down Half Tip Park V2 CAM LOG turned 180 deg (bluepaths/sankalp_blue_down_half_tip_park_v2). Copies of RED_DOWN_V2_*
+    // (same turret / speed / hood numbers: everything mirrored). Own variables -> tune blue without touching red.
+    // Tip camera: GlobalsAuto TIP_CAM_* (shared), blue cell tags TIP_CAM_BLUE_FIRST_TAG.
+    public static double BLUE_DOWN_V2_START_DELAY_S = 5;
+    public static double BLUE_DOWN_V2_TURRET_PRELOAD = 0.66;
+    public static double BLUE_DOWN_V2_SHOOTER_VEL_PRELOAD = 2000;
+    public static double BLUE_DOWN_V2_TURRET_FLOWER = 0.578;
+    public static double BLUE_DOWN_V2_HOOD_FLOWER = 0.60;
+    public static double BLUE_DOWN_V2_SHOOTER_VEL_FLOWER = 1900;
+    public static double BLUE_DOWN_V2_FLOWER_INTAKE_S = 3.0;
+    public static int BLUE_DOWN_V2_FLOWER_NUDGE_TIMES = 2;
+    public static double BLUE_DOWN_V2_FLOWER_NUDGE_BACK_IN = 2.5;
+    public static double BLUE_DOWN_V2_FLOWER_NUDGE_WAIT_S = 0.5;
+    public static double BLUE_DOWN_V2_FLOWER_NUDGE_STEP_MAX_S = 0.9;
+    public static double BLUE_DOWN_V2_SERVO2_UP_PARK_AT = 0.4;
+    public static double BLUE_DOWN_V2_FLOWER_SHOT_WAIT_S = 1.0;
+    public static double BLUE_DOWN_V2_SHOT_READY_TOL = 40;
+    public static double BLUE_DOWN_V2_FLOWER_LATEST_S = 18.5;
 
     // ==================== TIP CAM (vision/TipDetector, "Red Down Half Tip Park V2 CAM LOG", "Tip Cam Tune") ====================
     // The webcam watches our hive CELL's 4 AprilTags. At INIT (cell LOWERED) it learns how high each tag is (baseline).
