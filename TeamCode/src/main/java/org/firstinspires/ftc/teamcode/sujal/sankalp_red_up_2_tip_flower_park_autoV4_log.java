@@ -161,7 +161,7 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
                 //ToDo 1. PRELOADS at shoot pose 1 (= START) -> red UP hive
                 step("1 shoot preloads"),
                 spinUp(shooterSS),                                                   // flywheel ON
-                waitForSpeed(shooterSS, AUTO_SPINUP_TIMEOUT_S),                      // wait for speed (max 2 s)
+                waitForSpeed(shooterSS, AUTO_SPINUP_TIMEOUT_S, () -> RED_UP_V4_PRELOAD_READY_TOL),   // preload: speed within +-RED_UP_V4_PRELOAD_READY_TOL
                 new WaitCommand((long) (RED_UP_V4_PRELOAD_DELAY_S * 1000)),          // at speed: wait this long more
                 shootAll(robot, intakeSS, shooterSS),                                // shoot, +AUTO_SHOOT_EXTRA_S, flap CLOSE
 
@@ -280,8 +280,8 @@ public class sankalp_red_up_2_tip_flower_park_autoV4_log extends LinearOpMode {
                 AUTO_GARDEN_INTAKE_S, RED_UP_V4_FLOWER_INTAKE_S, RED_UP_V4_FLOWER_LATEST_S,
                 RED_UP_V4_SERVO2_UP_PARK_AT, RED_UP_V4_SHOT_WAIT_S, RED_UP_V4_FLOWER_SHOT_WAIT_S,
                 AUTO_TURN_TOLERANCE_DEG, AUTO_TURN_TIMEOUT_S, AUTO_SHOOT_EXTRA_S));
-        log.event(String.format(Locale.US, "used: ready tolerance shot 2 +-%.0f, shot 3 (flower) +-%.0f ticks/s",
-                RED_UP_V4_SHOT2_READY_TOL, RED_UP_V4_FLOWER_SHOT_READY_TOL));
+        log.event(String.format(Locale.US, "used: ready tolerance preload +-%.0f, shot 2 +-%.0f, shot 3 (flower) +-%.0f ticks/s",
+                RED_UP_V4_PRELOAD_READY_TOL, RED_UP_V4_SHOT2_READY_TOL, RED_UP_V4_FLOWER_SHOT_READY_TOL));
         CommandScheduler.getInstance().schedule(auto);
 
         // ==================== RUN LOOP ====================
