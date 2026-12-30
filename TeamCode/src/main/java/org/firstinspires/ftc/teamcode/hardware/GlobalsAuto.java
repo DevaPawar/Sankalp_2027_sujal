@@ -142,8 +142,8 @@ public class GlobalsAuto {
     public static boolean TIP_CAM_SHOOT_IF_NO_TIP = true;  // ... then: true = shoot anyway + flower + park, false = keep pollen, park
     // camera picture (Tip Cam Tune: dpad up/down = exposure, left/right = gain, shows the allowed range)
     public static boolean TIP_CAM_MANUAL_EXPOSURE = true;  // true = fixed exposure + gain below (sharp tags, same every match)
-    public static int TIP_CAM_EXPOSURE_MS = 8;             // short = no motion blur. Lower until tags drop out, then +2
-    public static int TIP_CAM_GAIN = 120;                  // brightness boost: raise if the picture / tags are too dark
+    public static int TIP_CAM_EXPOSURE_MS = 9;             // short = no motion blur. Lower until tags drop out, then +2
+    public static int TIP_CAM_GAIN = 60;                  // brightness boost: raise if the picture / tags are too dark
     public static int TIP_CAM_DECIMATION = 1;              // 1 = sees small far tags (slower), 2 = faster but shorter range
     // which detections count
     public static double TIP_CAM_MIN_MARGIN = 20;          // tag "decision margin" at least this (real tags ~40-100, junk < 15)
