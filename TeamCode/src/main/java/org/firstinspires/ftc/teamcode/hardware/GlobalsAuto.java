@@ -106,7 +106,7 @@ public class GlobalsAuto {
     // red up V4 flower (intake + nudge + flower shot from the flower), park. Preload numbers = the half tip park ones
     // (RED_UP_TURRET_SHOOT2 / RED_UP_SHOOTER_VEL_SHOOT_POSE_2 / RED_DOWN_START_DELAY_S), flower numbers = RED_UP_V4_* copies
     // (same flower spot). Own variables, so tuning this auto never changes V4 or the old half tip park.
-    public static double RED_DOWN_V2_START_DELAY_S = 4;           // wait after START before the preload shot (0 = none)
+    public static double RED_DOWN_V2_START_DELAY_S = 5;           // wait after START before the preload shot (0 = none)
     public static double RED_DOWN_V2_TURRET_PRELOAD = 0.66;       // START (28.75, 132.75, 90) -> red DOWN hive
     public static double RED_DOWN_V2_SHOOTER_VEL_PRELOAD = 2000;  // ticks/s
     public static double RED_DOWN_V2_TURRET_FLOWER = 0.578;       // FLOWER (46, 126, 90) -> red DOWN hive (= RED_UP_V4_TURRET_FLOWER)

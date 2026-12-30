@@ -229,7 +229,8 @@ public class sankalp_red_down_half_tip_park_autoV2_cam_log extends LinearOpMode 
                                 step("4 shoot from flower", () -> safe("intake", () -> logIntake("INTAKE flower", flowerIntake))),
                                 // flower deploy stays DOWN through the shot (goes UP part way into the park path)
                                 new WaitCommand((long) (RED_DOWN_V2_FLOWER_SHOT_WAIT_S * 1000)),   // flower pollen: wait, then shoot
-                                speedThenShoot(robot, intakeSS, shooterSS, AUTO_SPINUP_TIMEOUT_S),
+                                // flower shot counts as "at speed" within RED_DOWN_V2_SHOT_READY_TOL (own value, not SHOOTER_READY_TOL)
+                                speedThenShoot(robot, intakeSS, shooterSS, AUTO_SPINUP_TIMEOUT_S, () -> RED_DOWN_V2_SHOT_READY_TOL),
 
                                 //ToDo 4. PARK from the flower (backs straight down off it first), everything off
                                 step("5 park"),
@@ -282,11 +283,11 @@ public class sankalp_red_down_half_tip_park_autoV2_cam_log extends LinearOpMode 
                 poseText(), s.x(), s.y(), Math.toDegrees(s.heading()), p0.distance(s), headingDiffDeg(s.heading(), p0.heading())));
         log.event(String.format(Locale.US, "used: turret preload / flower %.3f / %.3f, shooter preload / flower %.0f / %.0f,"
                         + " hood preload / flower %.3f / %.3f, no-cam start delay %.1f s, spin-up timeout %.1f s, path timeout %.1f s,"
-                        + " flower intake %.1f s, flower only before %.1f s, servo2 up at %.2f of park, wait before flower shot %.2f s,"
+                        + " flower intake %.1f s, flower only before %.1f s, servo2 up at %.2f of park, wait before flower shot %.2f s, flower shot ready +-%.0f,"
                         + " flower nudge %d x %.1f in (wait %.2f s, step max %.2f s), shoot extra %.2f s",
                 RED_DOWN_V2_TURRET_PRELOAD, RED_DOWN_V2_TURRET_FLOWER, RED_DOWN_V2_SHOOTER_VEL_PRELOAD, RED_DOWN_V2_SHOOTER_VEL_FLOWER,
                 GlobalsTeleOp.HOOD_POS, RED_DOWN_V2_HOOD_FLOWER, RED_DOWN_V2_START_DELAY_S, AUTO_SPINUP_TIMEOUT_S, AUTO_PATH_TIMEOUT_S,
-                RED_DOWN_V2_FLOWER_INTAKE_S, RED_DOWN_V2_FLOWER_LATEST_S, RED_DOWN_V2_SERVO2_UP_PARK_AT, RED_DOWN_V2_FLOWER_SHOT_WAIT_S,
+                RED_DOWN_V2_FLOWER_INTAKE_S, RED_DOWN_V2_FLOWER_LATEST_S, RED_DOWN_V2_SERVO2_UP_PARK_AT, RED_DOWN_V2_FLOWER_SHOT_WAIT_S, RED_DOWN_V2_SHOT_READY_TOL,
                 RED_DOWN_V2_FLOWER_NUDGE_TIMES, RED_DOWN_V2_FLOWER_NUDGE_BACK_IN, RED_DOWN_V2_FLOWER_NUDGE_WAIT_S,
                 RED_DOWN_V2_FLOWER_NUDGE_STEP_MAX_S, AUTO_SHOOT_EXTRA_S));
         log.event(String.format(Locale.US, "TIP CAM at START: %s, can decide %b, baseline %d tag(s) [%s], fps %.0f, camera %s |"
