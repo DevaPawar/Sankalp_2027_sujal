@@ -43,7 +43,7 @@ import java.util.Locale;
  * PATHS: new PathCommand(follower, P.somePath(), timeoutS [, speed 0..1 = max speed for that path])
  */
 
-@Autonomous(name = "Red Down Half Tip Park", group = "Red", preselectTeleOp = "Simple TeleOp 1 (Cycles, hub PIDF)")
+@Autonomous(name = "Red Down Half Tip Park", group = "Z Others", preselectTeleOp = "Simple TeleOp 1 (Cycles, hub PIDF)")
 public class sankalp_red_down_half_tip_park_auto extends LinearOpMode {
 
     private final RobotHardware robot = RobotHardware.getInstance();

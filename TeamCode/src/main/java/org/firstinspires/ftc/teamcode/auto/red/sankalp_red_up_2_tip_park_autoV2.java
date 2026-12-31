@@ -53,7 +53,7 @@ import java.util.Locale;
  * Numbers: GlobalsAuto (RED_UP_*, AUTO_*) + GlobalsTeleOp (beam timings, servo positions).
  * Find turret / shooter numbers in Simple TeleOp 4 TEST MODE.
  */
-@Autonomous(name = "Red Up 2 Tip Park V2", group = "Red", preselectTeleOp = "Simple TeleOp 1 (Cycles, hub PIDF)")
+@Autonomous(name = "Red Up 2 Tip Park V2", group = "Z Others", preselectTeleOp = "Simple TeleOp 1 (Cycles, hub PIDF)")
 public class sankalp_red_up_2_tip_park_autoV2 extends LinearOpMode {
 
     private final RobotHardware robot = RobotHardware.getInstance();

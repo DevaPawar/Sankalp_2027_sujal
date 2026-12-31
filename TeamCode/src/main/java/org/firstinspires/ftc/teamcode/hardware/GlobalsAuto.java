@@ -121,6 +121,14 @@ public class GlobalsAuto {
     public static double BLUE_UP_V4_FLOWER_SHOT_WAIT_S = 1.0;
     public static double BLUE_UP_V4_FLOWER_SHOT_READY_TOL = 40;   // shot 3 (flower) only: "at speed" within this (ticks/s), as red V4
 
+    // BLUE UP V5 (sujal/sankalp_blue_up_2_tip_flower_park_autoV5_log) = Blue V4 LOG exactly (it uses ALL the BLUE_UP_V4_*
+    // values above) + flywheel BATTERY COMPENSATION, same as RED_UP_V5_*: kF worked out ONCE at START, fixed for the auto:
+    //     kF = SHOOTER_V1_kF x BLUE_UP_V5_COMP_REF_V / INIT battery   (average of the last 1 s of INIT, never more than +-MAX)
+    public static boolean BLUE_UP_V5_BATT_COMP = true;   // false = Blue V5 behaves exactly like Blue V4
+    public static double BLUE_UP_V5_COMP_REF_V = 13.3;   // INIT battery where kF is NOT changed (same as red).
+                                                         // Every shot too SHORT -> raise it 0.2; too LONG -> lower it 0.2
+    public static double BLUE_UP_V5_COMP_MAX = 0.10;     // kF never moves more than this (0.10 = +-10 %) from SHOOTER_V1_kF
+
     // ==================== RED DOWN (full tip flower intake + park, half tip park) ====================
     // Start = shoot pose (28.75, 132.75, 90) = red up SHOOT POSE 2 -> shots use RED_UP_TURRET_SHOOT2 + RED_UP_SHOOTER_VEL_SHOOT_POSE_2
     // RED DOWN HALF TIP PARK V2 LOG (sujal/sankalp_red_down_half_tip_park_autoV2_log): preload shot at START, then the

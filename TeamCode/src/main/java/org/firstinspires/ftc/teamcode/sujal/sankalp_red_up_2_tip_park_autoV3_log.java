@@ -58,7 +58,7 @@ import java.util.Locale;
  *   E lines: every change (mode, leg, step, braking, end conditions ...), each path / turn START (pose, offset from
  *         the path start) and END (time, arrived / TIMED OUT, error to the end pose, drift during the turn).
  */
-@Autonomous(name = "Red Up 2 Tip Park V3 LOG", group = "Red", preselectTeleOp = "Simple TeleOp 1 (Cycles, hub PIDF)")
+@Autonomous(name = "Red Up 2 Tip Park V3 LOG", group = "Z Others", preselectTeleOp = "Simple TeleOp 1 (Cycles, hub PIDF)")
 public class sankalp_red_up_2_tip_park_autoV3_log extends LinearOpMode {
 
     private final RobotHardware robot = RobotHardware.getInstance();

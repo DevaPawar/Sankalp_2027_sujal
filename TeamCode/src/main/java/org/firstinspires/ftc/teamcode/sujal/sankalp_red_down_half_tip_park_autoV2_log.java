@@ -62,7 +62,7 @@ import java.util.Locale;
  *         intake / feeder, flap, servo2, turret, shooter.
  *   E lines: every change + each leg START / END (to-flower, flower-nudge, park), intake result, the flower skip decision.
  */
-@Autonomous(name = "Red Down Half Tip Park V2 LOG", group = "Red", preselectTeleOp = "Simple TeleOp 1 (Cycles, hub PIDF)")
+@Autonomous(name = "Red Down Half Tip Park V2 LOG", group = "Down", preselectTeleOp = "Simple TeleOp 1 (Cycles, hub PIDF)")
 public class sankalp_red_down_half_tip_park_autoV2_log extends LinearOpMode {
 
     private final RobotHardware robot = RobotHardware.getInstance();
