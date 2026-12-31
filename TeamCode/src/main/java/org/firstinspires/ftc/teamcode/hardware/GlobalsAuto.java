@@ -84,13 +84,15 @@ public class GlobalsAuto {
 
     // RED UP V5 (sujal/sankalp_red_up_2_tip_flower_park_autoV5_log) = V4 LOG exactly (it uses ALL the RED_UP_V4_* values above)
     // + flywheel BATTERY COMPENSATION. The hub speed control does not know the battery: full battery -> flywheel settles
-    // above target, low battery -> below (logs: ~40 ticks/s per volt). V5 scales the kF sent to the hub:
-    //     kF used = SHOOTER_V1_kF x RED_UP_V5_COMP_REF_V / battery   (battery = averaged while the flap is CLOSED,
-    //     frozen while shooting; kF only re-sent when it changes > 1 %; never more than +-RED_UP_V5_COMP_MAX)
+    // above target, low battery -> below (logs: ~40 ticks/s per volt). V5 works out kF ONCE at START and keeps it fixed
+    // for the whole auto (no changes while running = no speed kicks):
+    //     kF = SHOOTER_V1_kF x RED_UP_V5_COMP_REF_V / INIT battery   (INIT battery = average of the last 1 s of INIT,
+    //     nothing running = the resting voltage the Driver Station shows; never more than +-RED_UP_V5_COMP_MAX)
     public static boolean RED_UP_V5_BATT_COMP = true;    // false = V5 behaves exactly like V4 (for an A/B test)
-    public static double RED_UP_V5_COMP_REF_V = 13.0;    // battery (as the log's batt_rest shows) where kF is NOT changed.
+    public static double RED_UP_V5_COMP_REF_V = 13.3;    // INIT battery where kF is NOT changed (V4 logs: 13.3 V at INIT
+                                                         // -> flywheel ~+18 before the shots, scored well).
                                                          // Every shot too SHORT -> raise it 0.2; too LONG -> lower it 0.2
-    public static double RED_UP_V5_COMP_MAX = 0.15;      // kF never moves more than this (0.15 = +-15 %) from SHOOTER_V1_kF
+    public static double RED_UP_V5_COMP_MAX = 0.10;      // kF never moves more than this (0.10 = +-10 %) from SHOOTER_V1_kF
 
     // BLUE UP V4 (sujal/sankalp_blue_up_2_tip_flower_park_autoV4_log) = copy of the RED_UP_V4_* values (field turned 180 deg:
     // same distances + angles to the hive -> same turret / shooter / hood / times). Fine-tune blue here.

@@ -32,6 +32,7 @@ import com.pedropathing.utils.Angle;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.autopaths.redpaths.sankalp_red_up_2_tip_flower_park_v4;
 import org.firstinspires.ftc.teamcode.commands.AtPathFraction;
@@ -53,9 +54,10 @@ import java.util.Locale;
 
 /*
  * RED UP - 2 tip + FLOWER + park, V5 LOG (sujal) = V4 LOG EXACTLY (same paths, same RED_UP_V4_* numbers, same
- * feeding / tolerances) + flywheel BATTERY COMPENSATION (GlobalsAuto RED_UP_V5_*, ShooterSubsystem1 battComp).
+ * feeding / tolerances) + flywheel BATTERY COMPENSATION (GlobalsAuto RED_UP_V5_*, ShooterSubsystem1 kFOverride):
+ * kF = SHOOTER_V1_kF x RED_UP_V5_COMP_REF_V / INIT battery, worked out ONCE at START, fixed for the whole auto.
  * RED_UP_V5_BATT_COMP = false -> behaves exactly like V4. Log: red_up_2_tip_flower_v5_*.csv, extra columns
- * batt_rest (battery used) + kf_used (kF sent to the hub), and an E line every time kF is re-sent.
+ * batt_init (INIT battery used) + kf_used (kF sent to the hub), and an E line when kF is sent.
  *
  * Original V4 notes: RED UP - 2 tip + FLOWER + park, V4 LOG (sujal). V3 LOG auto (2026-12-26) with the flower added:
  *   1 preload shot at START -> 2 garden + intake + nudge -> 3 blue, stop at MID, turn CW, green, stop at SHOOT
@@ -126,21 +128,21 @@ public class sankalp_red_up_2_tip_flower_park_autoV5_log extends LinearOpMode {
             loopMs = loopTimer.milliseconds();
             loopTimer.reset();
             robot.clearBulkCache();                  // fresh sensor readings this loop
-            battCompSettings();                      // V5: battery compensation numbers (Dashboard changes apply live)
             CommandScheduler.getInstance().run();    // runs the init commands above + subsystem periodic()
             follower.update();
             if (initLogTimer.milliseconds() >= INIT_LOG_MS) {
                 initLogTimer.reset();
                 logRow("INIT");
             }
+            sampleInitBattery();                     // V5: resting battery (last 1 s of INIT) for the compensation
 
             telemetry.addLine("RED UP 2 TIP FLOWER PARK V5 LOG (batt comp) - robot at START (40.75, 8.75) facing DOWN (270)");
             telemetry.addData("Turret shoot 1 / 2 / flower", "%.3f / %.3f / %.3f", RED_UP_V4_TURRET_SHOOT1, RED_UP_V4_TURRET_SHOOT2, RED_UP_V4_TURRET_FLOWER);
             telemetry.addData("Hood shots 1-2 / flower", "%.3f / %.3f", GlobalsTeleOp.HOOD_POS, RED_UP_V4_HOOD_FLOWER);
             telemetry.addData("Shooter 1 / 2 / flower", "%.0f / %.0f / %.0f ticks/s", RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_1, RED_UP_V4_SHOOTER_VEL_SHOOT_POSE_2, RED_UP_V4_SHOOTER_VEL_FLOWER);
             telemetry.addData("Beams b1-b4", beams() + "   (4 preloads -> 1111)");
-            telemetry.addData("Batt comp", "%s | battery %.2f V (ref %.1f) -> kF %.2f (base %.2f)",
-                    RED_UP_V5_BATT_COMP ? "ON" : "OFF", shooterSS.restVoltage, RED_UP_V5_COMP_REF_V, shooterSS.kFUsed, GlobalsTeleOp.SHOOTER_V1_kF);
+            telemetry.addData("Batt comp", "%s | INIT battery %.2f V (ref %.1f) -> kF at START %.3f (base %.2f)",
+                    RED_UP_V5_BATT_COMP ? "ON" : "OFF", initBattery(), RED_UP_V5_COMP_REF_V, compKf(), GlobalsTeleOp.SHOOTER_V1_kF);
             telemetry.addData("Pose", poseText());
             telemetry.addData("Log", log.status());
             if (!probe.problems().isEmpty()) telemetry.addData("Probe", probe.problems());
@@ -272,6 +274,10 @@ public class sankalp_red_up_2_tip_flower_park_autoV5_log extends LinearOpMode {
                 step("DONE")
         );
 
+        // V5: battery compensation - kF worked out ONCE from the INIT battery, fixed for the whole auto
+        startBattery = initBattery();
+        shooterSS.kFOverride = RED_UP_V5_BATT_COMP ? compKf() : Double.NaN;
+
         matchTimer.reset();
         log.start();
         Pose p0 = follower.pose();
@@ -290,9 +296,10 @@ public class sankalp_red_up_2_tip_flower_park_autoV5_log extends LinearOpMode {
                 AUTO_TURN_TOLERANCE_DEG, AUTO_TURN_TIMEOUT_S, AUTO_SHOOT_EXTRA_S));
         log.event(String.format(Locale.US, "used: preload spin-up max %.1f s, ready tolerance preload +-%.0f, shot 2 +-%.0f, shot 3 (flower) +-%.0f ticks/s",
                 RED_UP_V4_PRELOAD_SPINUP_S, RED_UP_V4_PRELOAD_READY_TOL, RED_UP_V4_SHOT2_READY_TOL, RED_UP_V4_FLOWER_SHOT_READY_TOL));
-        log.event(String.format(Locale.US, "used: battery comp %s, ref %.2f V, max +-%.0f %%; at START battery %.2f V -> kF %.3f (SHOOTER_V1_kF %.3f)",
+        log.event(String.format(Locale.US, "used: battery comp %s, ref %.2f V, max +-%.0f %%; INIT battery %.2f V (%d samples) -> kF %.3f FIXED"
+                        + " for the whole auto (SHOOTER_V1_kF %.3f)",
                 RED_UP_V5_BATT_COMP ? "ON" : "OFF", RED_UP_V5_COMP_REF_V, RED_UP_V5_COMP_MAX * 100,
-                shooterSS.restVoltage, shooterSS.kFUsed, GlobalsTeleOp.SHOOTER_V1_kF));
+                startBattery, battCount, RED_UP_V5_BATT_COMP ? compKf() : GlobalsTeleOp.SHOOTER_V1_kF, GlobalsTeleOp.SHOOTER_V1_kF));
         lastLoggedKf = shooterSS.kFUsed;
         CommandScheduler.getInstance().schedule(auto);
 
@@ -301,7 +308,6 @@ public class sankalp_red_up_2_tip_flower_park_autoV5_log extends LinearOpMode {
             loopMs = loopTimer.milliseconds();
             loopTimer.reset();
             robot.clearBulkCache();
-            battCompSettings();                     // V5: battery compensation numbers (Dashboard changes apply live)
             CommandScheduler.getInstance().run();   // runs the auto list + subsystem periodic()
             follower.update();                      // drives the robot along the current path
             PoseStore.track(follower, isStopRequested());   // last good pose (not the junk one of the STOP loop)
@@ -497,7 +503,7 @@ public class sankalp_red_up_2_tip_flower_park_autoV5_log extends LinearOpMode {
                 RobotLogger.num("sh_v1", 0), RobotLogger.num("sh_v2", 0), RobotLogger.num("sh_err", 0),
                 RobotLogger.flag("sh_ready", true), RobotLogger.flag("sh_hub1", true), RobotLogger.flag("sh_hub2", true),
                 RobotLogger.flag("sh_runaway1", true), RobotLogger.flag("sh_runaway2", true),
-                RobotLogger.num("batt_rest", 2, true), RobotLogger.num("kf_used", 3, true));
+                RobotLogger.num("batt_init", 2, true), RobotLogger.num("kf_used", 3, true));
 
         log.comment("Red Up 2 Tip Flower Park V5 LOG (= V4 + battery compensation) - alliance RED, paths autopaths/redpaths/sankalp_red_up_2_tip_flower_park_v4");
         log.comment("legs: yellow start -> garden (hold 270) | blue garden -> MID (hold 270) | turn on the spot at MID to "
@@ -529,20 +535,46 @@ public class sankalp_red_up_2_tip_flower_park_autoV5_log extends LinearOpMode {
 
     private double lastLoggedKf = Double.NaN;
 
-    /** Hands this auto's RED_UP_V5_* compensation numbers to the shooter (every loop, so Dashboard changes apply). */
-    private void battCompSettings() {
-        shooterSS.battComp = RED_UP_V5_BATT_COMP;
-        shooterSS.battCompRefV = RED_UP_V5_COMP_REF_V;
-        shooterSS.battCompMax = RED_UP_V5_COMP_MAX;
+    private final double[] battSamples = new double[10];   // last 1 s of INIT (one every 100 ms)
+    private int battCount = 0, battNext = 0;
+    private double lastBattSample = Double.NaN;
+    private double startBattery = Double.NaN;
+
+    /** INIT: keeps the last 10 battery readings (the shooter reads the voltage every 100 ms; nothing is running). */
+    private void sampleInitBattery() {
+        double v = shooterSS.voltage;
+        if (v > 1 && v != lastBattSample) {
+            lastBattSample = v;
+            battSamples[battNext] = v;
+            battNext = (battNext + 1) % battSamples.length;
+            if (battCount < battSamples.length) battCount++;
+        }
     }
 
-    /** One E line every time a new kF was sent to the hub. */
+    /** Average of the INIT samples (NaN if none yet). */
+    private double initBattery() {
+        if (battCount == 0) return Double.NaN;
+        double sum = 0;
+        for (int i = 0; i < battCount; i++) sum += battSamples[i];
+        return sum / battCount;
+    }
+
+    /** kF = SHOOTER_V1_kF x RED_UP_V5_COMP_REF_V / INIT battery, at most +-RED_UP_V5_COMP_MAX. No battery -> SHOOTER_V1_kF. */
+    private double compKf() {
+        double base = GlobalsTeleOp.SHOOTER_V1_kF;
+        double v = initBattery();
+        if (Double.isNaN(v) || v < 8 || RED_UP_V5_COMP_REF_V < 8) return base;
+        double max = Range.clip(RED_UP_V5_COMP_MAX, 0, 0.3);
+        return base * Range.clip(RED_UP_V5_COMP_REF_V / v, 1 - max, 1 + max);
+    }
+
+    /** One E line when a new kF was sent to the hub (once after START with the comp on). */
     private void logKfChange() {
         double k = shooterSS.kFUsed;
         if (!Double.isNaN(k) && k != lastLoggedKf) {
             lastLoggedKf = k;
-            safe("kf", () -> log.event(String.format(Locale.US, "BATT COMP kF -> %.3f at %.2f s (battery %.2f V, flap %s)",
-                    k, matchTimer.seconds(), shooterSS.restVoltage, shooterSS.flap)));
+            safe("kf", () -> log.event(String.format(Locale.US, "kF sent to the hub: %.3f at %.2f s (INIT battery %.2f V, flap %s)",
+                    k, matchTimer.seconds(), startBattery, shooterSS.flap)));
         }
     }
 
@@ -666,7 +698,7 @@ public class sankalp_red_up_2_tip_flower_park_autoV5_log extends LinearOpMode {
         log.add(shooterSS.hub2);
         log.add(shooterSS.runaway1);
         log.add(shooterSS.runaway2);
-        log.add(shooterSS.restVoltage);
+        log.add(startBattery);
         log.add(shooterSS.kFUsed);
         log.commit();
     }

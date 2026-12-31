@@ -27,13 +27,9 @@ import org.firstinspires.ftc.teamcode.hardware.RobotHardware;
  *
  * Turret: TURRET_V1_POS (TeleOp 1 sends it once).
  *
- * BATTERY COMPENSATION (2026-12-31): OFF unless an OpMode sets battComp = true (only Red Up V5 LOG does).
- * The hub speed control does not know the battery voltage, so the flywheel settles above target on a full battery
- * and below on a low one. With battComp on, the kF sent to the hub is
- *     SHOOTER_V1_kF x battCompRefV / restVoltage   (clipped to +-battCompMax)
- * restVoltage = battery averaged only while the flap is CLOSED (the sag of a shot burst is ignored, so kF is frozen
- * while shooting); kF is only re-sent when it moved > 1 % (one hub command each time).
- * battComp off -> exactly the same as before (SHOOTER_V1_kF sent as it is).
+ * kF OVERRIDE (2026-12-31): kFOverride = NaN (default) -> SHOOTER_V1_kF is sent as it is (every OpMode, as before).
+ * An auto can fix its OWN kF for the whole run (Red Up V5 LOG: battery compensation worked out ONCE at START from
+ * the INIT battery). It is never changed while running, so the flywheel never gets a kick from a new kF.
  */
 public class ShooterSubsystem1 extends ShooterSubsystem {
 
@@ -59,14 +55,9 @@ public class ShooterSubsystem1 extends ShooterSubsystem {
      */
     public double velocityOverride = Double.NaN;
 
-    // ---------- battery compensation (see top). OFF by default: only an OpMode that wants it turns it on ----------
-    public boolean battComp = false;
-    public double battCompRefV = 13.0;               // battery where kF is unchanged
-    public double battCompMax = 0.15;                // kF stays within +-15 % of SHOOTER_V1_kF
-    public double restVoltage = Double.NaN;          // battery averaged while the flap is CLOSED (log / telemetry)
+    // ---------- kF override (see top). NaN = normal (SHOOTER_V1_kF) ----------
+    public double kFOverride = Double.NaN;
     public double kFUsed = Double.NaN;               // the kF last sent to the hub (log / telemetry)
-    private double compF = Double.NaN, compBase = Double.NaN;
-    private static final double REST_FILTER = 0.2;   // per 100 ms reading: ~0.5 s average
 
     public ShooterSubsystem1(RobotHardware robot) {
         super(robot);
@@ -110,7 +101,6 @@ public class ShooterSubsystem1 extends ShooterSubsystem {
         if (voltageTimer7.milliseconds() >= 100) {
             voltageTimer7.reset();
             voltage = robot.voltageSensor.getVoltage();
-            updateBattComp();
         }
 
         boolean on = shooter == SHOOTER.ON;
@@ -151,26 +141,9 @@ public class ShooterSubsystem1 extends ShooterSubsystem {
         }
     }
 
-    /** Battery compensation: new rest voltage (flap CLOSED only) -> new compensated kF (only if it moved > 1 %). */
-    private void updateBattComp() {
-        if (flap != FLAP.OPEN && voltage > 1) {
-            restVoltage = Double.isNaN(restVoltage) ? voltage : restVoltage + REST_FILTER * (voltage - restVoltage);
-        }
-        double base = SHOOTER_V1_kF;
-        double want = base;
-        if (!Double.isNaN(restVoltage) && restVoltage > 1 && battCompRefV > 1) {
-            double max = Range.clip(battCompMax, 0, 0.5);
-            want = base * Range.clip(battCompRefV / restVoltage, 1 - max, 1 + max);
-        }
-        if (Double.isNaN(compF) || base != compBase || Math.abs(want - compF) > 0.01 * Math.abs(base)) {
-            compF = want;
-            compBase = base;
-        }
-    }
-
-    /** The kF to send: SHOOTER_V1_kF as it is, or the battery-compensated one when battComp is on. */
+    /** The kF to send: SHOOTER_V1_kF, or the auto's own fixed kF (kFOverride). */
     private double kFNow() {
-        return battComp && !Double.isNaN(compF) && compBase == SHOOTER_V1_kF ? compF : SHOOTER_V1_kF;
+        return Double.isNaN(kFOverride) ? SHOOTER_V1_kF : kFOverride;
     }
 
     /** Puts each motor in the right run mode, and sends the hub PIDF numbers when they change on the Dashboard. */
@@ -194,7 +167,7 @@ public class ShooterSubsystem1 extends ShooterSubsystem {
         }
 
         // hub coefficients: a hub command each, so only when a number changed (the SAME numbers to both)
-        double kF = kFNow();   // = SHOOTER_V1_kF unless battery compensation is on
+        double kF = kFNow();   // = SHOOTER_V1_kF unless an auto fixed its own (kFOverride)
         if (hub1 && (SHOOTER_V1_kP != sent1P || SHOOTER_V1_kI != sent1I || SHOOTER_V1_kD != sent1D || kF != sent1F)) {
             robot.shooter1.setVelocityPIDFCoefficients(SHOOTER_V1_kP, SHOOTER_V1_kI, SHOOTER_V1_kD, kF);
             sent1P = SHOOTER_V1_kP;
