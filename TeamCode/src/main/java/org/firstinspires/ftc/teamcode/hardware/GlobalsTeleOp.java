@@ -30,7 +30,7 @@ public class GlobalsTeleOp {
     public static double REVERSE_POWER = 0.6;       // X held (eject)
     public static double PURGE_POWER = 1.0;         // dpad right
     public static double SLOW_INTAKE_POWER = 0.8;   // shooting step (INTAKE.SLOW)
-    public static double SLOW_FEEDER_POWER = 0.8;   // shooting step (FEEDER.SLOW)
+    public static double SLOW_FEEDER_POWER = 0.8;   // shooting step (FEEDER.SLOW)\
 
     // ==================== SHOOTER MOTORS (both drive ONE flywheel since 2026-12-03) ====================
     public static boolean SHOOTER1_REVERSED = false;
