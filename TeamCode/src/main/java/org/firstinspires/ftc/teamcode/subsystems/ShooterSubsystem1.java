@@ -26,6 +26,14 @@ import org.firstinspires.ftc.teamcode.hardware.RobotHardware;
  * it is switched to SOFTWARE for the rest of the OpMode (runawayN = true, shown on telemetry).
  *
  * Turret: TURRET_V1_POS (TeleOp 1 sends it once).
+ *
+ * BATTERY COMPENSATION (2026-12-31): OFF unless an OpMode sets battComp = true (only Red Up V5 LOG does).
+ * The hub speed control does not know the battery voltage, so the flywheel settles above target on a full battery
+ * and below on a low one. With battComp on, the kF sent to the hub is
+ *     SHOOTER_V1_kF x battCompRefV / restVoltage   (clipped to +-battCompMax)
+ * restVoltage = battery averaged only while the flap is CLOSED (the sag of a shot burst is ignored, so kF is frozen
+ * while shooting); kF is only re-sent when it moved > 1 % (one hub command each time).
+ * battComp off -> exactly the same as before (SHOOTER_V1_kF sent as it is).
  */
 public class ShooterSubsystem1 extends ShooterSubsystem {
 
@@ -50,6 +58,15 @@ public class ShooterSubsystem1 extends ShooterSubsystem {
      * The auto never writes SHOOTER_V1_VELOCITY itself, so the next TeleOp keeps its own speed.
      */
     public double velocityOverride = Double.NaN;
+
+    // ---------- battery compensation (see top). OFF by default: only an OpMode that wants it turns it on ----------
+    public boolean battComp = false;
+    public double battCompRefV = 13.0;               // battery where kF is unchanged
+    public double battCompMax = 0.15;                // kF stays within +-15 % of SHOOTER_V1_kF
+    public double restVoltage = Double.NaN;          // battery averaged while the flap is CLOSED (log / telemetry)
+    public double kFUsed = Double.NaN;               // the kF last sent to the hub (log / telemetry)
+    private double compF = Double.NaN, compBase = Double.NaN;
+    private static final double REST_FILTER = 0.2;   // per 100 ms reading: ~0.5 s average
 
     public ShooterSubsystem1(RobotHardware robot) {
         super(robot);
@@ -93,6 +110,7 @@ public class ShooterSubsystem1 extends ShooterSubsystem {
         if (voltageTimer7.milliseconds() >= 100) {
             voltageTimer7.reset();
             voltage = robot.voltageSensor.getVoltage();
+            updateBattComp();
         }
 
         boolean on = shooter == SHOOTER.ON;
@@ -133,6 +151,28 @@ public class ShooterSubsystem1 extends ShooterSubsystem {
         }
     }
 
+    /** Battery compensation: new rest voltage (flap CLOSED only) -> new compensated kF (only if it moved > 1 %). */
+    private void updateBattComp() {
+        if (flap != FLAP.OPEN && voltage > 1) {
+            restVoltage = Double.isNaN(restVoltage) ? voltage : restVoltage + REST_FILTER * (voltage - restVoltage);
+        }
+        double base = SHOOTER_V1_kF;
+        double want = base;
+        if (!Double.isNaN(restVoltage) && restVoltage > 1 && battCompRefV > 1) {
+            double max = Range.clip(battCompMax, 0, 0.5);
+            want = base * Range.clip(battCompRefV / restVoltage, 1 - max, 1 + max);
+        }
+        if (Double.isNaN(compF) || base != compBase || Math.abs(want - compF) > 0.01 * Math.abs(base)) {
+            compF = want;
+            compBase = base;
+        }
+    }
+
+    /** The kF to send: SHOOTER_V1_kF as it is, or the battery-compensated one when battComp is on. */
+    private double kFNow() {
+        return battComp && !Double.isNaN(compF) && compBase == SHOOTER_V1_kF ? compF : SHOOTER_V1_kF;
+    }
+
     /** Puts each motor in the right run mode, and sends the hub PIDF numbers when they change on the Dashboard. */
     private void setupModes() {
         boolean want1 = SHOOTER_V1_1_HUB_PID && !runaway1;
@@ -154,19 +194,22 @@ public class ShooterSubsystem1 extends ShooterSubsystem {
         }
 
         // hub coefficients: a hub command each, so only when a number changed (the SAME numbers to both)
-        if (hub1 && (SHOOTER_V1_kP != sent1P || SHOOTER_V1_kI != sent1I || SHOOTER_V1_kD != sent1D || SHOOTER_V1_kF != sent1F)) {
-            robot.shooter1.setVelocityPIDFCoefficients(SHOOTER_V1_kP, SHOOTER_V1_kI, SHOOTER_V1_kD, SHOOTER_V1_kF);
+        double kF = kFNow();   // = SHOOTER_V1_kF unless battery compensation is on
+        if (hub1 && (SHOOTER_V1_kP != sent1P || SHOOTER_V1_kI != sent1I || SHOOTER_V1_kD != sent1D || kF != sent1F)) {
+            robot.shooter1.setVelocityPIDFCoefficients(SHOOTER_V1_kP, SHOOTER_V1_kI, SHOOTER_V1_kD, kF);
             sent1P = SHOOTER_V1_kP;
             sent1I = SHOOTER_V1_kI;
             sent1D = SHOOTER_V1_kD;
-            sent1F = SHOOTER_V1_kF;
+            sent1F = kF;
+            kFUsed = kF;
         }
-        if (hub2 && (SHOOTER_V1_kP != sent2P || SHOOTER_V1_kI != sent2I || SHOOTER_V1_kD != sent2D || SHOOTER_V1_kF != sent2F)) {
-            robot.shooter2.setVelocityPIDFCoefficients(SHOOTER_V1_kP, SHOOTER_V1_kI, SHOOTER_V1_kD, SHOOTER_V1_kF);
+        if (hub2 && (SHOOTER_V1_kP != sent2P || SHOOTER_V1_kI != sent2I || SHOOTER_V1_kD != sent2D || kF != sent2F)) {
+            robot.shooter2.setVelocityPIDFCoefficients(SHOOTER_V1_kP, SHOOTER_V1_kI, SHOOTER_V1_kD, kF);
             sent2P = SHOOTER_V1_kP;
             sent2I = SHOOTER_V1_kI;
             sent2D = SHOOTER_V1_kD;
-            sent2F = SHOOTER_V1_kF;
+            sent2F = kF;
+            kFUsed = kF;
         }
     }
 
